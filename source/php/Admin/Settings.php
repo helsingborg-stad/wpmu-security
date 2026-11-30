@@ -38,9 +38,43 @@ class Settings implements HookableInterface
     {
         $this->wpService->addAction('acf/init', [$this, 'registerSettingsPage']);
         $this->wpService->addAction('init', [$this, 'fieldConfigurationHandler']);
+        $this->wpService->addFilter('WpSecurity/TrustedTypes', [$this, 'trustedTypesConfig']);
+        $this->wpService->addFilter('acf/validate_value/key=field_security_tt_name', [$this, 'validateTrustedTypesName'], 10, 4);
+        $this->wpService->addFilter('acf/validate_value/key=field_security_tt_endpoint', [$this, 'validateTrustedTypesEndpoint'], 10, 4);
         $this->wpService->addFilter('WpSecurity/Csp', [$this, 'addCspDomains'], 10, 1);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_DOMAIN_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_BYPASS_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
+    }
+
+    public function trustedTypesConfig($current)
+    {
+        $mode = $this->acfService->getField('security_trusted_types_mode', 'option');
+        if (!in_array($mode, ['report-only', 'enforce'], true)) { return $current; }
+        $rows = $this->acfService->getField('security_trusted_types_policies', 'option');
+        $policies = [];
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            $policies[] = is_array($row) ? ($row['name'] ?? '') : '';
+        }
+        $endpoint = $this->acfService->getField('security_trusted_types_endpoint', 'option');
+        return ['mode' => $mode, 'policies' => $policies, 'endpoint' => is_string($endpoint) ? $endpoint : ''];
+    }
+
+    public function validateTrustedTypesName($valid, $value, $field, $input)
+    {
+        if ($valid !== true) { return $valid; }
+        return is_string($value) && preg_match('~^[A-Za-z0-9#=_/@.%+\-]+$~D', $value)
+            ? true : $this->wpService->__('Enter a valid Trusted Types policy name.', 'wpmu-security');
+    }
+
+    public function validateTrustedTypesEndpoint($valid, $value, $field, $input)
+    {
+        if ($valid !== true || $value === '') { return $valid; }
+        $ok = is_string($value) && !preg_match('/[\x00-\x20\x7f;]/', $value)
+            && filter_var($value, FILTER_VALIDATE_URL) !== false
+            && strtolower((string) parse_url($value, PHP_URL_SCHEME)) === 'https'
+            && parse_url($value, PHP_URL_USER) === null && parse_url($value, PHP_URL_PASS) === null
+            && parse_url($value, PHP_URL_FRAGMENT) === null;
+        return $ok ? true : $this->wpService->__('Enter an HTTPS reporting URL without credentials or a fragment.', 'wpmu-security');
     }
 
     /**
@@ -78,6 +112,7 @@ class Settings implements HookableInterface
         );
         $acfExportManager->autoExport([
             'settings' => 'group_686794bedb2eb',
+            'trusted-types' => 'group_security_trusted_types',
         ]);
         $acfExportManager->import();
     }
