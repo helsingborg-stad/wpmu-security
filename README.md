@@ -45,3 +45,15 @@ The plugin fully supports WordPress installations running on custom ports (e.g.,
 No additional configuration is needed - the plugin automatically detects and handles custom ports from your WordPress site URL.
 
 For detailed information about custom port support, see [CUSTOM_PORTS.md](CUSTOM_PORTS.md).
+### Referrer-Policy
+
+The default remains `origin` for compatibility. Filter
+`WPMUSecurity/Headers/ReferrerPolicy` to a valid policy, for example
+`strict-origin-when-cross-origin`; invalid values fall back to `origin`.
+`origin` sends only the origin on same- and cross-origin requests, including
+HTTPS-to-HTTP requests. `strict-origin-when-cross-origin` sends the full URL
+same-origin, only the origin cross-origin, and nothing on an HTTPS downgrade.
+Choose after reviewing analytics and privacy requirements. An existing PHP
+header is respected; a web server, CDN or cache may replace it or add another
+header after PHP. Configure the same policy at the edge for redirects, static
+files, errors and cache hits, and check actual HTTPS responses for duplicates.

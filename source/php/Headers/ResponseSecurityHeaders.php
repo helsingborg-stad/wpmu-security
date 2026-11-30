@@ -24,8 +24,16 @@ class ResponseSecurityHeaders
             headers_list(),
         );
 
+        $policy = $this->wpService->applyFilters('WPMUSecurity/Headers/ReferrerPolicy', 'origin');
+        $validPolicies = ['no-referrer', 'no-referrer-when-downgrade', 'origin',
+            'origin-when-cross-origin', 'same-origin', 'strict-origin',
+            'strict-origin-when-cross-origin', 'unsafe-url'];
+        if (!in_array($policy, $validPolicies, true)) {
+            $policy = 'origin';
+        }
+
         $defaults = [
-            'Referrer-Policy' => 'origin',
+            'Referrer-Policy' => $policy,
             'X-Content-Type-Options' => 'nosniff',
         ];
 
