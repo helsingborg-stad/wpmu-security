@@ -98,7 +98,7 @@ class ContentSecurityPolicy
         // Empty configuration preserves existing installations. Accept only source
         // expressions that cannot inject another directive or response header.
         $ancestors = $this->wpService->applyFilters('WpSecurity/FrameAncestors', []);
-        if (is_array($ancestors) && $ancestors !== []) {
+        if (!array_key_exists('frame-ancestors', $cspPolicies) && is_array($ancestors) && $ancestors !== []) {
             $valid = array_filter($ancestors, static function ($source): bool {
                 return is_string($source) && (in_array($source, ["'self'", "'none'"], true)
                     || preg_match('~^https?://(?:\*\.)?[a-zA-Z0-9.-]+(?::[0-9]+)?$~D', $source));
