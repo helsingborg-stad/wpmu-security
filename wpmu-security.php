@@ -47,6 +47,7 @@ class WPMUSecurity
         $this->setupXmlRpc($wpService);
         $this->setupCommentSanitization($wpService);
         $this->setupContentSecurityPolicy($wpService, $config);
+        (new \WPMUSecurity\Policy\CspReports())->addHooks();
         $this->setupPermissionsPolicy($wpService);
         $this->setupResponseSecurityHeaders($wpService);
         $this->setUpAdminOptionsPage($wpService, $acfService);
