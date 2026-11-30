@@ -1,0 +1,51 @@
+[
+    {
+        "key": "group_security_frame_ancestors",
+        "title": "Embedding protection",
+        "fields": [
+            {
+                "key": "field_security_frame_mode",
+                "label": "Who can embed this site?",
+                "name": "security_frame_ancestors_mode",
+                "type": "select",
+                "instructions": "The policy applies when the theme generates a CSP. Other CSP or X-Frame-Options headers can restrict embedding further.",
+                "choices": {
+                    "": "Unchanged (default)",
+                    "none": "Nobody",
+                    "self": "Same origin only",
+                    "custom": "Same origin and selected external origins"
+                },
+                "default_value": "",
+                "return_format": "value"
+            },
+            {
+                "key": "field_security_frame_origins",
+                "label": "Allowed external origins",
+                "name": "security_frame_ancestors_origins",
+                "type": "textarea",
+                "rows": 3,
+                "instructions": "One HTTP(S) origin per line, e.g. https://partner.example. Do not include a path.",
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_security_frame_mode",
+                            "operator": "==",
+                            "value": "custom"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]

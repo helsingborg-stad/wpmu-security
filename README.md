@@ -48,7 +48,7 @@ For detailed information about custom port support, see [CUSTOM_PORTS.md](CUSTOM
 ### Frame ancestors
 
 `frame-src` controls what this site embeds, not who may embed it. To opt in to
-embedding restrictions, filter `WpSecurity/FrameAncestors` to an array such as
+embedding restrictions, use Settings → Security or filter `WpSecurity/FrameAncestors` to an array such as
 `["'self'", 'https://partner.example']` or `["'none'"]`. The default is empty
 for compatibility. Only HTTP(S) origins (optionally with a wildcard subdomain
 or port), `'self'`, and `'none'` are accepted; invalid configurations are

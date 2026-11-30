@@ -38,9 +38,34 @@ class Settings implements HookableInterface
     {
         $this->wpService->addAction('acf/init', [$this, 'registerSettingsPage']);
         $this->wpService->addAction('init', [$this, 'fieldConfigurationHandler']);
+        $this->wpService->addFilter('WpSecurity/FrameAncestors', [$this, 'frameAncestors'], 10, 1);
+        $this->wpService->addFilter('acf/validate_value/key=field_security_frame_origins', [$this, 'validateFrameOrigins'], 10, 4);
         $this->wpService->addFilter('WpSecurity/Csp', [$this, 'addCspDomains'], 10, 1);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_DOMAIN_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_BYPASS_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
+    }
+
+    public function frameAncestors($current)
+    {
+        $mode = $this->acfService->getField('security_frame_ancestors_mode', 'option');
+        if ($mode === 'none') { return ["'none'"]; }
+        if ($mode === 'self') { return ["'self'"]; }
+        if ($mode !== 'custom') { return $current; }
+        $origins = $this->acfService->getField('security_frame_ancestors_origins', 'option');
+        $origins = is_string($origins) ? preg_split('/\R/', $origins) : [];
+        return array_merge(["'self'"], array_values(array_filter(array_map('trim', $origins), 'strlen')));
+    }
+
+    public function validateFrameOrigins($valid, $value, $field, $input)
+    {
+        if ($valid !== true || !is_string($value)) { return $valid; }
+        foreach (preg_split('/\R/', $value) as $origin) {
+            $origin = trim($origin);
+            if ($origin !== '' && !preg_match('~^https?://(?:\*\.)?[a-zA-Z0-9.-]+(?::[0-9]+)?$~D', $origin)) {
+                return $this->wpService->__('Enter one valid HTTP(S) origin per line, without paths.', 'wpmu-security');
+            }
+        }
+        return $valid;
     }
 
     /**
@@ -78,6 +103,7 @@ class Settings implements HookableInterface
         );
         $acfExportManager->autoExport([
             'settings' => 'group_686794bedb2eb',
+            'frame-ancestors' => 'group_security_frame_ancestors',
         ]);
         $acfExportManager->import();
     }
