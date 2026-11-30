@@ -45,3 +45,15 @@ The plugin fully supports WordPress installations running on custom ports (e.g.,
 No additional configuration is needed - the plugin automatically detects and handles custom ports from your WordPress site URL.
 
 For detailed information about custom port support, see [CUSTOM_PORTS.md](CUSTOM_PORTS.md).
+### Frame ancestors
+
+`frame-src` controls what this site embeds, not who may embed it. To opt in to
+embedding restrictions, filter `WpSecurity/FrameAncestors` to an array such as
+`["'self'", 'https://partner.example']` or `["'none'"]`. The default is empty
+for compatibility. Only HTTP(S) origins (optionally with a wildcard subdomain
+or port), `'self'`, and `'none'` are accepted; invalid configurations are
+ignored. This directive is sent only when the plugin's CSP is generated. The
+plugin does not change X-Frame-Options: remove any conflicting SAMEORIGIN or
+DENY header at the server or other plugins if external embeds are authorized.
+Multiple CSP headers are all enforced, so another policy can still block an
+allowed embed. Configure and test redirects and cached responses at the edge.

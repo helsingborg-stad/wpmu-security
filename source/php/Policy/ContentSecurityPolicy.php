@@ -95,6 +95,19 @@ class ContentSecurityPolicy
             }
         }
 
+        // Empty configuration preserves existing installations. Accept only source
+        // expressions that cannot inject another directive or response header.
+        $ancestors = $this->wpService->applyFilters('WpSecurity/FrameAncestors', []);
+        if (is_array($ancestors) && $ancestors !== []) {
+            $valid = array_filter($ancestors, static function ($source): bool {
+                return is_string($source) && (in_array($source, ["'self'", "'none'"], true)
+                    || preg_match('~^https?://(?:\*\.)?[a-zA-Z0-9.-]+(?::[0-9]+)?$~D', $source));
+            });
+            if (count($valid) === count($ancestors) && !(count($valid) > 1 && in_array("'none'", $valid, true))) {
+                $csp .= 'frame-ancestors ' . implode(' ', $valid) . '; ';
+            }
+        }
+
         $csp .= " base-uri 'self';";
         $csp .= " upgrade-insecure-requests;";
         $csp .= " block-all-mixed-content;";
