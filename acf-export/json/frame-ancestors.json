@@ -19,12 +19,13 @@
                 "return_format": "value"
             },
             {
-                "key": "field_security_frame_origins",
+                "key": "field_security_frame_entries",
                 "label": "Allowed external origins",
-                "name": "security_frame_ancestors_origins",
-                "type": "textarea",
-                "rows": 3,
-                "instructions": "One HTTP(S) origin per line, e.g. https://partner.example. Do not include a path.",
+                "name": "security_frame_ancestors_entries",
+                "type": "repeater",
+                "layout": "table",
+                "button_label": "Add origin",
+                "instructions": "Add an HTTP(S) origin for each site allowed to embed this site.",
                 "conditional_logic": [
                     [
                         {
@@ -33,6 +34,16 @@
                             "value": "custom"
                         }
                     ]
+                ],
+                "sub_fields": [
+                    {
+                        "key": "field_security_frame_origin_url",
+                        "label": "Origin URL",
+                        "name": "origin",
+                        "type": "url",
+                        "required": 1,
+                        "instructions": "For example, https://partner.example. Do not include a path."
+                    }
                 ]
             }
         ],

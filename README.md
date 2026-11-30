@@ -50,9 +50,9 @@ For detailed information about custom port support, see [CUSTOM_PORTS.md](CUSTOM
 `frame-src` controls what this site embeds, not who may embed it. To opt in to
 embedding restrictions, use Settings → Security or filter `WpSecurity/FrameAncestors` to an array such as
 `["'self'", 'https://partner.example']` or `["'none'"]`. The default is empty
-for compatibility. Only HTTP(S) origins (optionally with a wildcard subdomain
-or port), `'self'`, and `'none'` are accepted; invalid configurations are
-ignored. This directive is sent only when the plugin's CSP is generated. The
+for compatibility. The ACF repeater accepts exact HTTP(S) origin URLs, optionally with a port,
+and validates each row. The programmatic filter also accepts wildcard
+subdomains, `'self'`, and `'none'`; invalid configurations are ignored. This directive is sent only when the plugin's CSP is generated. The
 plugin does not change X-Frame-Options: remove any conflicting SAMEORIGIN or
 DENY header at the server or other plugins if external embeds are authorized.
 Multiple CSP headers are all enforced, so another policy can still block an

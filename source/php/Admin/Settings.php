@@ -39,7 +39,7 @@ class Settings implements HookableInterface
         $this->wpService->addAction('acf/init', [$this, 'registerSettingsPage']);
         $this->wpService->addAction('init', [$this, 'fieldConfigurationHandler']);
         $this->wpService->addFilter('WpSecurity/FrameAncestors', [$this, 'frameAncestors'], 10, 1);
-        $this->wpService->addFilter('acf/validate_value/key=field_security_frame_origins', [$this, 'validateFrameOrigins'], 10, 4);
+        $this->wpService->addFilter('acf/validate_value/key=field_security_frame_origin_url', [$this, 'validateFrameOrigin'], 10, 4);
         $this->wpService->addFilter('WpSecurity/Csp', [$this, 'addCspDomains'], 10, 1);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_DOMAIN_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_BYPASS_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
@@ -51,21 +51,34 @@ class Settings implements HookableInterface
         if ($mode === 'none') { return ["'none'"]; }
         if ($mode === 'self') { return ["'self'"]; }
         if ($mode !== 'custom') { return $current; }
-        $origins = $this->acfService->getField('security_frame_ancestors_origins', 'option');
-        $origins = is_string($origins) ? preg_split('/\R/', $origins) : [];
-        return array_merge(["'self'"], array_values(array_filter(array_map('trim', $origins), 'strlen')));
-    }
-
-    public function validateFrameOrigins($valid, $value, $field, $input)
-    {
-        if ($valid !== true || !is_string($value)) { return $valid; }
-        foreach (preg_split('/\R/', $value) as $origin) {
-            $origin = trim($origin);
-            if ($origin !== '' && !preg_match('~^https?://(?:\*\.)?[a-zA-Z0-9.-]+(?::[0-9]+)?$~D', $origin)) {
-                return $this->wpService->__('Enter one valid HTTP(S) origin per line, without paths.', 'wpmu-security');
+        $rows = $this->acfService->getField('security_frame_ancestors_entries', 'option');
+        $origins = [];
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            $origin = is_array($row) ? ($row['origin'] ?? '') : '';
+            if (is_string($origin) && $this->isValidFrameOrigin($origin)) {
+                $origins[] = rtrim($origin, '/');
             }
         }
-        return $valid;
+        return array_merge(["'self'"], $origins);
+    }
+
+    public function validateFrameOrigin($valid, $value, $field, $input)
+    {
+        if ($valid !== true) { return $valid; }
+        return is_string($value) && $this->isValidFrameOrigin($value)
+            ? true
+            : $this->wpService->__('Enter a valid HTTP(S) origin without a path, query, fragment or credentials.', 'wpmu-security');
+    }
+
+    private function isValidFrameOrigin(string $origin): bool
+    {
+        if (filter_var($origin, FILTER_VALIDATE_URL) === false) { return false; }
+        $parts = parse_url($origin);
+        if (!is_array($parts) || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+            || !in_array($parts['path'] ?? '', ['', '/'], true)) { return false; }
+        // Match the CSP source-expression syntax supported by the header builder.
+        return (bool) preg_match('~^https?://[a-zA-Z0-9.-]+(?::[0-9]+)?/?$~D', $origin);
     }
 
     /**
