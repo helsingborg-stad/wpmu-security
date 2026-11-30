@@ -2,23 +2,25 @@
 namespace WPMUSecurity\Headers;
 use PHPUnit\Framework\TestCase;
 use WpService\Implementations\FakeWpService;
-function headers_sent(): bool { return false; }
-function headers_list(): array { return $GLOBALS['referrer_existing'] ?? []; }
-function header(string $header): void { $GLOBALS['referrer_output'][] = $header; }
+if (!function_exists(__NAMESPACE__ . '\\headers_sent')) {
+    function headers_sent(): bool { return false; }
+    function headers_list(): array { return $GLOBALS['security_test_existing'] ?? []; }
+    function header(string $header): void { $GLOBALS['security_test_output'][] = $header; }
+}
 /** @runTestsInSeparateProcesses */
 class ReferrerPolicyTest extends TestCase
 {
     /** @dataProvider cases */
     public function testPolicy($configured, array $existing, array $expected): void
     {
-        $GLOBALS['referrer_existing'] = $existing;
-        $GLOBALS['referrer_output'] = [];
+        $GLOBALS['security_test_existing'] = $existing;
+        $GLOBALS['security_test_output'] = [];
         $wp = new class($configured) extends FakeWpService {
             public function __construct(private $configured) {}
             public function applyFilters(string $hookName, mixed $value, mixed ...$args): mixed { return $this->configured ?? $value; }
         };
         (new ResponseSecurityHeaders($wp))->addHeaders();
-        self::assertSame($expected, array_values(array_filter($GLOBALS['referrer_output'], fn($h) => str_starts_with($h, 'Referrer-Policy:'))));
+        self::assertSame($expected, array_values(array_filter($GLOBALS['security_test_output'], fn($h) => str_starts_with($h, 'Referrer-Policy:'))));
     }
     public function cases(): array
     {
