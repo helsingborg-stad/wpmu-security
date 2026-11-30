@@ -53,9 +53,9 @@ Behind a trusted reverse proxy, configure WordPress and the proxy together so th
 untrusted clients. Configure the edge as well for redirects, static files, errors,
 and cache hits that bypass PHP. Avoid conflicting edge and PHP headers.
 
-The existing `WPMUSecurity/Config/GetHstsMaxAge` filter remains available (default
+The existing `WPSecurity/GetHstsMaxAge` filter remains available (default
 31536000 seconds). `includeSubDomains` is now opt-in using
-`WPMUSecurity/Config/GetHstsIncludeSubDomains`; enable it only when every
+`WPSecurity/GetHstsIncludeSubDomains`; enable it only when every
 subdomain supports HTTPS. Preload is not enabled. Previously HSTS could be sent
 on HTTP because the site URL was used instead of the request; installations behind
 proxies should verify their HTTPS detection when upgrading.

@@ -27,7 +27,7 @@ class HstsTest extends TestCase
                 return str_ends_with($hookName, 'GetHstsMaxAge') ? $this->age : $this->subdomains;
             }
         };
-        (new Hsts($wp, new Config('WPMUSecurity/Config/', $wp)))->addHstsHeader();
+        (new Hsts($wp, new Config('WPSecurity/', $wp)))->addHstsHeader();
         self::assertSame($expected, $GLOBALS['security_test_output']);
     }
 
