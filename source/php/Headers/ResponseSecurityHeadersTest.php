@@ -5,7 +5,7 @@ namespace WPMUSecurity\Headers;
 use PHPUnit\Framework\TestCase;
 use WpService\Implementations\FakeWpService;
 
-if (!function_exists(__NAMESPACE__ . '\\headers_sent')) {
+if (!function_exists(__NAMESPACE__ . chr(92) . 'headers_sent')) {
     function headers_sent(): bool { return false; }
     function headers_list(): array { return $GLOBALS['security_test_existing'] ?? []; }
     function header(string $header): void { $GLOBALS['security_test_output'][] = $header; }
