@@ -5,9 +5,11 @@ namespace WPMUSecurity\Headers;
 use PHPUnit\Framework\TestCase;
 use WpService\Implementations\FakeWpService;
 
-function headers_sent(): bool { return false; }
-function headers_list(): array { return $GLOBALS['response_test_existing'] ?? []; }
-function header(string $header): void { $GLOBALS['response_test_output'][] = $header; }
+if (!function_exists(__NAMESPACE__ . '\\headers_sent')) {
+    function headers_sent(): bool { return false; }
+    function headers_list(): array { return $GLOBALS['security_test_existing'] ?? []; }
+    function header(string $header): void { $GLOBALS['security_test_output'][] = $header; }
+}
 
 /** @runTestsInSeparateProcesses */
 class ResponseSecurityHeadersTest extends TestCase
@@ -15,14 +17,14 @@ class ResponseSecurityHeadersTest extends TestCase
     /** @dataProvider cases */
     public function testCoop(string $value, array $existing, array $expected): void
     {
-        $GLOBALS['response_test_existing'] = $existing;
-        $GLOBALS['response_test_output'] = [];
+        $GLOBALS['security_test_existing'] = $existing;
+        $GLOBALS['security_test_output'] = [];
         $wp = new class($value) extends FakeWpService {
             public function __construct(private string $value) {}
             public function applyFilters(string $hookName, mixed $value, mixed ...$args): mixed { return $this->value; }
         };
         (new ResponseSecurityHeaders($wp))->addHeaders();
-        self::assertSame($expected, array_values(array_filter($GLOBALS['response_test_output'], fn($header) => str_starts_with($header, 'Cross-Origin-Opener-Policy:'))));
+        self::assertSame($expected, array_values(array_filter($GLOBALS['security_test_output'], fn($header) => str_starts_with($header, 'Cross-Origin-Opener-Policy:'))));
     }
 
     public function cases(): array
