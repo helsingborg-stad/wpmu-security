@@ -52,7 +52,8 @@ integrations. Choose a policy under Settings → Security, or filter `WPMUSecuri
 to `same-origin`, `same-origin-allow-popups`, or `unsafe-none`. The plugin
 preserves an existing PHP response header. `same-origin` isolates cross-origin
 windows but may break communication with authentication or payment popups;
-`same-origin-allow-popups` offers compatibility for some integrations. Test
+`same-origin-allow-popups` offers compatibility for some integrations, but does
+not restrict popup compatibility to selected domains. Test
 actual popup flows before enabling it. Configure the web server or proxy
 consistently, since it can overwrite or add headers after PHP, and configure
 cache-served and static responses at the edge.

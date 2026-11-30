@@ -8,7 +8,7 @@ if (function_exists('acf_add_local_field_group')) {
             'label' => __('Window isolation', 'wpmu-security'),
             'name' => 'security_coop_policy',
             'type' => 'select',
-            'instructions' => __('Same origin can break sign-in and payment popups. Test integrations before enabling. A server or CDN may override this setting.', 'wpmu-security'),
+            'instructions' => __('Same origin can break sign-in and payment popups. Allow popups is not limited to selected domains. A server or CDN may override this setting.', 'wpmu-security'),
             'choices' => [
                 '' => __('Disabled (default)', 'wpmu-security'),
                 'same-origin' => __('Same origin', 'wpmu-security'),

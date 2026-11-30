@@ -8,7 +8,7 @@
                 "label": "Window isolation",
                 "name": "security_coop_policy",
                 "type": "select",
-                "instructions": "Same origin can break sign-in and payment popups. Test integrations before enabling. A server or CDN may override this setting.",
+                "instructions": "Same origin can break sign-in and payment popups. Allow popups is not limited to selected domains. A server or CDN may override this setting.",
                 "choices": {
                     "": "Disabled (default)",
                     "same-origin": "Same origin",
