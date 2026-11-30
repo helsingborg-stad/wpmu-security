@@ -47,7 +47,7 @@ No additional configuration is needed - the plugin automatically detects and han
 For detailed information about custom port support, see [CUSTOM_PORTS.md](CUSTOM_PORTS.md).
 ### Referrer-Policy
 
-The default remains `origin` for compatibility. Filter
+The default remains `origin` for compatibility. Use Settings → Security or filter
 `WPMUSecurity/Headers/ReferrerPolicy` to a valid policy, for example
 `strict-origin-when-cross-origin`; invalid values fall back to `origin`.
 `origin` sends only the origin on same- and cross-origin requests, including

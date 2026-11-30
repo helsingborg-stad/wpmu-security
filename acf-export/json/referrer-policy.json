@@ -1,0 +1,39 @@
+[
+    {
+        "key": "group_security_referrer",
+        "title": "Referrer Policy",
+        "fields": [
+            {
+                "key": "field_security_referrer_policy",
+                "label": "Referrer information",
+                "name": "security_referrer_policy",
+                "type": "select",
+                "instructions": "The default sends the origin only. A server, proxy or CDN may override this setting; check actual responses after changing it.",
+                "choices": {
+                    "": "Existing default (origin)",
+                    "no-referrer": "Never send a referrer",
+                    "same-origin": "Same origin only",
+                    "origin": "Origin only",
+                    "strict-origin": "Origin, except HTTPS to HTTP",
+                    "strict-origin-when-cross-origin": "Full URL on same origin; origin across origins, except HTTPS to HTTP",
+                    "origin-when-cross-origin": "Full URL on same origin; origin across origins",
+                    "no-referrer-when-downgrade": "Full URL, except HTTPS to HTTP",
+                    "unsafe-url": "Always send the full URL (less private)"
+                },
+                "default_value": "",
+                "return_format": "value"
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]

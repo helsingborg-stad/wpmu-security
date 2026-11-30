@@ -38,9 +38,16 @@ class Settings implements HookableInterface
     {
         $this->wpService->addAction('acf/init', [$this, 'registerSettingsPage']);
         $this->wpService->addAction('init', [$this, 'fieldConfigurationHandler']);
+        $this->wpService->addFilter('WPMUSecurity/Headers/ReferrerPolicy', [$this, 'referrerPolicy'], 10, 1);
         $this->wpService->addFilter('WpSecurity/Csp', [$this, 'addCspDomains'], 10, 1);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_DOMAIN_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_BYPASS_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
+    }
+
+    public function referrerPolicy($current)
+    {
+        $value = $this->acfService->getField('security_referrer_policy', 'option');
+        return is_string($value) && $value !== '' ? $value : $current;
     }
 
     /**
@@ -78,6 +85,7 @@ class Settings implements HookableInterface
         );
         $acfExportManager->autoExport([
             'settings' => 'group_686794bedb2eb',
+            'referrer-policy' => 'group_security_referrer',
         ]);
         $acfExportManager->import();
     }
