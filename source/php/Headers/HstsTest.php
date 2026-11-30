@@ -6,9 +6,11 @@ use PHPUnit\Framework\TestCase;
 use WPMUSecurity\Config;
 use WpService\Implementations\FakeWpService;
 
-function headers_sent(): bool { return false; }
-function headers_list(): array { return $GLOBALS['hsts_test_existing'] ?? []; }
-function header(string $header): void { $GLOBALS['hsts_test_output'][] = $header; }
+if (!function_exists(__NAMESPACE__ . '\\headers_sent')) {
+    function headers_sent(): bool { return false; }
+    function headers_list(): array { return $GLOBALS['security_test_existing'] ?? []; }
+    function header(string $header): void { $GLOBALS['security_test_output'][] = $header; }
+}
 
 /** @runTestsInSeparateProcesses */
 class HstsTest extends TestCase
@@ -16,8 +18,8 @@ class HstsTest extends TestCase
     /** @dataProvider cases */
     public function testRequestSecurityAndConfiguration(bool $ssl, int $age, bool $subdomains, array $existing, array $expected): void
     {
-        $GLOBALS['hsts_test_existing'] = $existing;
-        $GLOBALS['hsts_test_output'] = [];
+        $GLOBALS['security_test_existing'] = $existing;
+        $GLOBALS['security_test_output'] = [];
         $wp = new class($ssl, $age, $subdomains) extends FakeWpService {
             public function __construct(private bool $ssl, private int $age, private bool $subdomains) {}
             public function isSsl(): bool { return $this->ssl; }
@@ -26,7 +28,7 @@ class HstsTest extends TestCase
             }
         };
         (new Hsts($wp, new Config('WPMUSecurity/Config/', $wp)))->addHstsHeader();
-        self::assertSame($expected, $GLOBALS['hsts_test_output']);
+        self::assertSame($expected, $GLOBALS['security_test_output']);
     }
 
     public function cases(): array
