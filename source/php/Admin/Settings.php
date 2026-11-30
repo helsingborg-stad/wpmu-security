@@ -38,9 +38,28 @@ class Settings implements HookableInterface
     {
         $this->wpService->addAction('acf/init', [$this, 'registerSettingsPage']);
         $this->wpService->addAction('init', [$this, 'fieldConfigurationHandler']);
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/GET/MaxRequests', [$this, 'getApiReadLimit']);
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/GET/TimeWindow', [$this, 'getApiReadWindow']);
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/POST/MaxRequests', [$this, 'getApiWriteLimit']);
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/POST/TimeWindow', [$this, 'getApiWriteWindow']);
         $this->wpService->addFilter('WpSecurity/Csp', [$this, 'addCspDomains'], 10, 1);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_DOMAIN_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_BYPASS_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
+    }
+
+    public function getApiReadLimit($current) { return $this->positiveIntegerOption('security_api_read_limit', $current, 1000000); }
+    public function getApiReadWindow($current) { return $this->positiveIntegerOption('security_api_read_window', $current, 604800); }
+    public function getApiWriteLimit($current) { return $this->positiveIntegerOption('security_api_write_limit', $current, 1000000); }
+    public function getApiWriteWindow($current) { return $this->positiveIntegerOption('security_api_write_window', $current, 604800); }
+
+    private function positiveIntegerOption(string $field, $current, int $maximum)
+    {
+        $value = $this->acfService->getField($field, 'option');
+        if ((!is_string($value) && !is_int($value)) || !preg_match('/^[0-9]+$/D', (string) $value)) {
+            return $current;
+        }
+        $number = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $maximum]]);
+        return $number === false ? $current : $number;
     }
 
     /**
@@ -78,6 +97,7 @@ class Settings implements HookableInterface
         );
         $acfExportManager->autoExport([
             'settings' => 'group_686794bedb2eb',
+            'api-rate-limits' => 'group_security_api_rate_limits',
         ]);
         $acfExportManager->import();
     }
