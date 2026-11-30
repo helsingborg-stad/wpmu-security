@@ -45,3 +45,14 @@ The plugin fully supports WordPress installations running on custom ports (e.g.,
 No additional configuration is needed - the plugin automatically detects and handles custom ports from your WordPress site URL.
 
 For detailed information about custom port support, see [CUSTOM_PORTS.md](CUSTOM_PORTS.md).
+### Cross-Origin-Opener-Policy
+
+COOP is disabled by default to preserve existing popup authentication and other
+integrations. To opt in, filter `WPMUSecurity/Headers/CrossOriginOpenerPolicy`
+to `same-origin`, `same-origin-allow-popups`, or `unsafe-none`. The plugin
+preserves an existing PHP response header. `same-origin` isolates cross-origin
+windows but may break communication with authentication or payment popups;
+`same-origin-allow-popups` offers compatibility for some integrations. Test
+actual popup flows before enabling it. Configure the web server or proxy
+consistently, since it can overwrite or add headers after PHP, and configure
+cache-served and static responses at the edge.
