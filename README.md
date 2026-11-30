@@ -48,7 +48,7 @@ For detailed information about custom port support, see [CUSTOM_PORTS.md](CUSTOM
 ### Cross-Origin-Opener-Policy
 
 COOP is disabled by default to preserve existing popup authentication and other
-integrations. To opt in, filter `WPMUSecurity/Headers/CrossOriginOpenerPolicy`
+integrations. Choose a policy under Settings → Security, or filter `WPMUSecurity/Headers/CrossOriginOpenerPolicy`
 to `same-origin`, `same-origin-allow-popups`, or `unsafe-none`. The plugin
 preserves an existing PHP response header. `same-origin` isolates cross-origin
 windows but may break communication with authentication or payment popups;
