@@ -7,37 +7,29 @@ use WPMUSecurity\Config;
 
 class Hsts
 {
-    public function __construct(private WpService $wpService, private Config $config){}
+    public function __construct(private WpService $wpService, private Config $config) {}
 
-    /**
-     * Adds hooks for the password reset functionality.
-     *
-     * @return void
-     */
-    public function addHooks()
+    public function addHooks(): void
     {
-      $this->wpService->addAction('send_headers', [$this, 'addHstsHeader']);
+        $this->wpService->addAction('send_headers', [$this, 'addHstsHeader']);
     }
 
-    /**
-     * Adds the HSTS header to the response.
-     * This header enforces HTTPS connections for the specified max age.
-     */
     public function addHstsHeader(): void
     {
-      if(!$this->hasSsl()) {
-        return;
-      }
+        if (!$this->wpService->isSsl() || headers_sent()) {
+            return;
+        }
 
-      header("Strict-Transport-Security: max-age=" . $this->config->getHstsMaxAge() . ";");
-    }
+        foreach (headers_list() as $header) {
+            if (strtolower(trim(explode(':', $header, 2)[0])) === 'strict-transport-security') {
+                return;
+            }
+        }
 
-    /**
-     * Checks if the current donain configuration is ssl.
-     */
-    private function hasSsl()
-    {
-      $domain = $this->wpService->getSiteUrl();
-      return strpos($domain, 'https://') === 0 || strpos($domain, 'http://') === 0;
+        $value = 'max-age=' . $this->config->getHstsMaxAge();
+        if ($this->config->getHstsIncludeSubDomains()) {
+            $value .= '; includeSubDomains';
+        }
+        header('Strict-Transport-Security: ' . $value);
     }
 }
