@@ -51,6 +51,18 @@ class ContentSecurityPolicy
 
         $cspPolicies    = $this->getCategorizedDomainsFromMarkup($markup);
         $cspHeader      = $this->createCategorizedCspHeader($cspPolicies);
+        $strict = (new StrictCsp($this->wpService))->candidate($cspPolicies);
+        if ($strict !== null) {
+            $strictHeader = $this->createCategorizedCspHeader($strict['policies']);
+            if ($strict['endpoint'] !== '') {
+                $strictHeader .= '; report-uri ' . $strict['endpoint'];
+            }
+            if ($strict['mode'] === 'report-only' && !headers_sent()) {
+                header('Content-Security-Policy-Report-Only: ' . $strictHeader, false);
+            } elseif ($strict['mode'] === 'enforce') {
+                $cspHeader = $strictHeader;
+            }
+        }
         $this->sendCspHeaders($cspHeader);
 
         return $markup;
