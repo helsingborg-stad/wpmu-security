@@ -257,7 +257,13 @@ class WPMUSecurity
                 false,
                 $wpService->pluginBasename(dirname(__FILE__)) . '/languages',
             );
-        });
+            // MU plugins are not under WP_PLUGIN_DIR; load bundled translations
+            // from this plugin's own directory for both installation types.
+            $catalog = __DIR__ . '/languages/wpmu-security-' . $wpService->determineLocale() . '.mo';
+            if (is_readable($catalog)) {
+                $wpService->loadTextdomain('wpmu-security', $catalog);
+            }
+        }, 0);
     }
 
     private function setupFrameAcceptance($wpService, $acfService)

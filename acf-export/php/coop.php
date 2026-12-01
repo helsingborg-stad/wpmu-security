@@ -2,18 +2,18 @@
 if (function_exists('acf_add_local_field_group')) {
     acf_add_local_field_group([
         'key' => 'group_security_coop',
-        'title' => __('Cross-Origin Opener Policy', 'wpmu-security'),
+        'title' => __('Separate browser windows', 'wpmu-security'),
         'fields' => [[
             'key' => 'field_security_coop_policy',
-            'label' => __('Window isolation', 'wpmu-security'),
+            'label' => __('Protection for other browser windows', 'wpmu-security'),
             'name' => 'security_coop_policy',
             'type' => 'select',
-            'instructions' => __('Same origin can break sign-in and payment popups. Allow popups is not limited to selected domains. A server or CDN may override this setting.', 'wpmu-security'),
+            'instructions' => __('Choose whether pages opened by this site can communicate with it. Stronger protection can stop sign-in or payment popups from working. Test those flows after changing this setting.', 'wpmu-security'),
             'choices' => [
-                '' => __('Disabled (default)', 'wpmu-security'),
-                'same-origin' => __('Same origin', 'wpmu-security'),
-                'same-origin-allow-popups' => __('Same origin, allow popups', 'wpmu-security'),
-                'unsafe-none' => __('No isolation (unsafe-none)', 'wpmu-security'),
+                '' => __('Off (default)', 'wpmu-security'),
+                'same-origin' => __('Only this site', 'wpmu-security'),
+                'same-origin-allow-popups' => __('Only this site; allow popups', 'wpmu-security'),
+                'unsafe-none' => __('Allow communication with other sites', 'wpmu-security'),
             ],
             'default_value' => '',
             'return_format' => 'value',
