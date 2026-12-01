@@ -1,0 +1,70 @@
+[
+    {
+        "key": "group_security_api_rate_limits",
+        "title": "REST API rate limits",
+        "fields": [
+            {
+                "key": "field_security_api_limits_info",
+                "type": "message",
+                "label": "",
+                "name": "",
+                "message": "Limits apply per route and client identifier. Users who can edit posts are exempt. OPTIONS requests are checked by both limits. A persistent object cache is required. Leave a field blank to keep the existing default or PHP filter value."
+            },
+            {
+                "key": "field_security_api_read_limit",
+                "label": "GET: maximum requests",
+                "name": "security_api_read_limit",
+                "type": "number",
+                "min": 1,
+                "max": 1000000,
+                "step": 1,
+                "placeholder": "600",
+                "instructions": "Default: 600 requests per route."
+            },
+            {
+                "key": "field_security_api_read_window",
+                "label": "GET: time window in seconds",
+                "name": "security_api_read_window",
+                "type": "number",
+                "min": 1,
+                "max": 604800,
+                "step": 1,
+                "placeholder": "300",
+                "instructions": "Default: 300 seconds."
+            },
+            {
+                "key": "field_security_api_write_limit",
+                "label": "POST/PUT: maximum requests",
+                "name": "security_api_write_limit",
+                "type": "number",
+                "min": 1,
+                "max": 1000000,
+                "step": 1,
+                "placeholder": "50",
+                "instructions": "Default: 50 requests per route."
+            },
+            {
+                "key": "field_security_api_write_window",
+                "label": "POST/PUT: time window in seconds",
+                "name": "security_api_write_window",
+                "type": "number",
+                "min": 1,
+                "max": 604800,
+                "step": 1,
+                "placeholder": "300",
+                "instructions": "Default: 300 seconds."
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]

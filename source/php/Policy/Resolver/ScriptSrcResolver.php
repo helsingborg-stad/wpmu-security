@@ -98,7 +98,7 @@ class ScriptSrcResolver implements DomainResolverInterface
           }
 
           if (!$node->hasAttribute('src') && trim($node->textContent) !== '') {
-              if (preg_match_all('/https?:\\\\?\/\\\\?\/[^\s"\'>\\\\]+/i', $node->textContent, $matches)) {
+              if (preg_match_all('/https?:\\\\?\/\\\\?\/[^\s"\'>)`,;\\\\]+/i', $node->textContent, $matches)) {
                   foreach ($matches[0] as $url) {
                       $normalizedUrl = $this->urlHelper->normalize($url);
                       if ($normalizedUrl) {

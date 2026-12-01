@@ -22,6 +22,15 @@ class Config
     );
   }
 
+  /** Whether HSTS should cover all subdomains. Disabled by default. */
+  public function getHstsIncludeSubDomains(): bool
+  {
+    return (bool) $this->wpService->applyFilters(
+      $this->createFilterKey(__FUNCTION__),
+      false
+    );
+  }
+
   /**
    * Get the salt used to obfuscate the WordPress asset version.
    *
