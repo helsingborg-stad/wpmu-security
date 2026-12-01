@@ -1,0 +1,34 @@
+[
+    {
+        "key": "group_security_coop",
+        "title": "Cross-Origin Opener Policy",
+        "fields": [
+            {
+                "key": "field_security_coop_policy",
+                "label": "Window isolation",
+                "name": "security_coop_policy",
+                "type": "select",
+                "instructions": "Same origin can break sign-in and payment popups. Allow popups is not limited to selected domains. A server or CDN may override this setting.",
+                "choices": {
+                    "": "Disabled (default)",
+                    "same-origin": "Same origin",
+                    "same-origin-allow-popups": "Same origin, allow popups",
+                    "unsafe-none": "No isolation (unsafe-none)"
+                },
+                "default_value": "",
+                "return_format": "value"
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]

@@ -59,3 +59,16 @@ The existing `WPSecurity/GetHstsMaxAge` filter remains available (default
 subdomain supports HTTPS. Preload is not enabled. Previously HSTS could be sent
 on HTTP because the site URL was used instead of the request; installations behind
 proxies should verify their HTTPS detection when upgrading.
+
+### Cross-Origin-Opener-Policy
+
+COOP is disabled by default to preserve existing popup authentication and other
+integrations. Choose a policy under Settings → Security, or filter `WPMUSecurity/Headers/CrossOriginOpenerPolicy`
+to `same-origin`, `same-origin-allow-popups`, or `unsafe-none`. The plugin
+preserves an existing PHP response header. `same-origin` isolates cross-origin
+windows but may break communication with authentication or payment popups;
+`same-origin-allow-popups` offers compatibility for some integrations, but does
+not restrict popup compatibility to selected domains. Test
+actual popup flows before enabling it. Configure the web server or proxy
+consistently, since it can overwrite or add headers after PHP, and configure
+cache-served and static responses at the edge.
