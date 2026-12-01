@@ -72,3 +72,16 @@ not restrict popup compatibility to selected domains. Test
 actual popup flows before enabling it. Configure the web server or proxy
 consistently, since it can overwrite or add headers after PHP, and configure
 cache-served and static responses at the edge.
+
+### Referrer-Policy
+
+The default remains `origin` for compatibility. Use Settings → Security or filter
+`WPMUSecurity/Headers/ReferrerPolicy` to a valid policy, for example
+`strict-origin-when-cross-origin`; invalid values fall back to `origin`.
+`origin` sends only the origin on same- and cross-origin requests, including
+HTTPS-to-HTTP requests. `strict-origin-when-cross-origin` sends the full URL
+same-origin, only the origin cross-origin, and nothing on an HTTPS downgrade.
+Choose after reviewing analytics and privacy requirements. An existing PHP
+header is respected; a web server, CDN or cache may replace it or add another
+header after PHP. Configure the same policy at the edge for redirects, static
+files, errors and cache hits, and check actual HTTPS responses for duplicates.
