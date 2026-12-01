@@ -24,10 +24,24 @@ class ResponseSecurityHeaders
             headers_list(),
         );
 
+        $policy = $this->wpService->applyFilters('WPMUSecurity/Headers/ReferrerPolicy', 'origin');
+        $validPolicies = ['no-referrer', 'no-referrer-when-downgrade', 'origin',
+            'origin-when-cross-origin', 'same-origin', 'strict-origin',
+            'strict-origin-when-cross-origin', 'unsafe-url'];
+        if (!in_array($policy, $validPolicies, true)) {
+            $policy = 'origin';
+        }
+
         $defaults = [
-            'Referrer-Policy' => 'origin',
+            'Referrer-Policy' => $policy,
             'X-Content-Type-Options' => 'nosniff',
         ];
+
+        // Opt in to avoid breaking existing cross-origin popup integrations.
+        $coop = $this->wpService->applyFilters('WPMUSecurity/Headers/CrossOriginOpenerPolicy', '');
+        if (in_array($coop, ['same-origin', 'same-origin-allow-popups', 'unsafe-none'], true)) {
+            $defaults['Cross-Origin-Opener-Policy'] = $coop;
+        }
 
         foreach ($defaults as $name => $value) {
             if (!in_array(strtolower($name), $existingHeaders, true)) {

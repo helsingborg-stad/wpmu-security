@@ -38,11 +38,27 @@ class Settings implements HookableInterface
     {
         $this->wpService->addAction('acf/init', [$this, 'registerSettingsPage']);
         $this->wpService->addAction('init', [$this, 'fieldConfigurationHandler']);
+        $this->wpService->addFilter('WPMUSecurity/Headers/CrossOriginOpenerPolicy', [$this, 'coopPolicy'], 10, 1);
+
+        $this->wpService->addFilter('WPMUSecurity/Headers/ReferrerPolicy', [$this, 'referrerPolicy'], 10, 1);
+
         $this->wpService->addFilter('WpSecurity/FrameAncestors', [$this, 'frameAncestors'], 10, 1);
         $this->wpService->addFilter('acf/validate_value/key=field_security_frame_origin_url', [$this, 'validateFrameOrigin'], 10, 4);
         $this->wpService->addFilter('WpSecurity/Csp', [$this, 'addCspDomains'], 10, 1);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_DOMAIN_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_BYPASS_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
+    }
+
+    public function coopPolicy($current)
+    {
+        $value = $this->acfService->getField('security_coop_policy', 'option');
+        return is_string($value) && $value !== '' ? $value : $current;
+    }
+
+    public function referrerPolicy($current)
+    {
+        $value = $this->acfService->getField('security_referrer_policy', 'option');
+        return is_string($value) && $value !== '' ? $value : $current;
     }
 
     public function frameAncestors($current)
@@ -116,6 +132,10 @@ class Settings implements HookableInterface
         );
         $acfExportManager->autoExport([
             'settings' => 'group_686794bedb2eb',
+            'coop' => 'group_security_coop',
+
+            'referrer-policy' => 'group_security_referrer',
+
             'frame-ancestors' => 'group_security_frame_ancestors',
         ]);
         $acfExportManager->import();
