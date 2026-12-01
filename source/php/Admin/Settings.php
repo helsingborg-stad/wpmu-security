@@ -44,6 +44,11 @@ class Settings implements HookableInterface
 
         $this->wpService->addFilter('WpSecurity/FrameAncestors', [$this, 'frameAncestors'], 10, 1);
         $this->wpService->addFilter('acf/validate_value/key=field_security_frame_origin_url', [$this, 'validateFrameOrigin'], 10, 4);
+
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/GET/MaxRequests', [$this, 'getApiReadLimit']);
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/GET/TimeWindow', [$this, 'getApiReadWindow']);
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/POST/MaxRequests', [$this, 'getApiWriteLimit']);
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/POST/TimeWindow', [$this, 'getApiWriteWindow']);
         $this->wpService->addFilter('WpSecurity/Csp', [$this, 'addCspDomains'], 10, 1);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_DOMAIN_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_BYPASS_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
@@ -97,6 +102,21 @@ class Settings implements HookableInterface
         return (bool) preg_match('~^https?://[a-zA-Z0-9.-]+(?::[0-9]+)?/?$~D', $origin);
     }
 
+    public function getApiReadLimit($current) { return $this->positiveIntegerOption('security_api_read_limit', $current, 1000000); }
+    public function getApiReadWindow($current) { return $this->positiveIntegerOption('security_api_read_window', $current, 604800); }
+    public function getApiWriteLimit($current) { return $this->positiveIntegerOption('security_api_write_limit', $current, 1000000); }
+    public function getApiWriteWindow($current) { return $this->positiveIntegerOption('security_api_write_window', $current, 604800); }
+
+    private function positiveIntegerOption(string $field, $current, int $maximum)
+    {
+        $value = $this->acfService->getField($field, 'option');
+        if ((!is_string($value) && !is_int($value)) || !preg_match('/^[0-9]+$/D', (string) $value)) {
+            return $current;
+        }
+        $number = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $maximum]]);
+        return $number === false ? $current : $number;
+    }
+
     /**
      * Registers the settings page with ACF.
      *
@@ -137,6 +157,8 @@ class Settings implements HookableInterface
             'referrer-policy' => 'group_security_referrer',
 
             'frame-ancestors' => 'group_security_frame_ancestors',
+
+            'api-rate-limits' => 'group_security_api_rate_limits',
         ]);
         $acfExportManager->import();
     }

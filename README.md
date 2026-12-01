@@ -98,3 +98,19 @@ plugin does not change X-Frame-Options: remove any conflicting SAMEORIGIN or
 DENY header at the server or other plugins if external embeds are authorized.
 Multiple CSP headers are all enforced, so another policy can still block an
 allowed embed. Configure and test redirects and cached responses at the edge.
+
+### REST API rate limits
+
+Settings → Security provides optional GET and POST/PUT request limits and time
+windows. Blank fields keep the current default or existing PHP filter value.
+GET defaults to 600 requests per 300 seconds per route; POST/PUT defaults to
+50 per 300 seconds. OPTIONS is checked by both. Users who can edit posts are
+exempt. A persistent object cache is required to count across requests, and
+upstream caching or rate limiting can change the effective behavior. Very low
+limits can block legitimate clients; test integrations after a change.
+
+The existing `WPSecurity/RateLimit/Api/GET/MaxRequests`,
+`WPSecurity/RateLimit/Api/GET/TimeWindow`,
+`WPSecurity/RateLimit/Api/POST/MaxRequests`, and
+`WPSecurity/RateLimit/Api/POST/TimeWindow` filters remain available. A saved
+setting runs at priority 10; use a later filter priority to override it in code.
