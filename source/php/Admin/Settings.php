@@ -38,12 +38,87 @@ class Settings implements HookableInterface
     {
         $this->wpService->addAction('acf/init', [$this, 'registerSettingsPage']);
         $this->wpService->addAction('init', [$this, 'fieldConfigurationHandler']);
+        $this->wpService->addFilter('WPMUSecurity/Headers/CrossOriginOpenerPolicy', [$this, 'coopPolicy'], 10, 1);
+
+        $this->wpService->addFilter('WPMUSecurity/Headers/ReferrerPolicy', [$this, 'referrerPolicy'], 10, 1);
+
+        $this->wpService->addFilter('WpSecurity/FrameAncestors', [$this, 'frameAncestors'], 10, 1);
+        $this->wpService->addFilter('acf/validate_value/key=field_security_frame_origin_url', [$this, 'validateFrameOrigin'], 10, 4);
+
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/GET/MaxRequests', [$this, 'getApiReadLimit']);
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/GET/TimeWindow', [$this, 'getApiReadWindow']);
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/POST/MaxRequests', [$this, 'getApiWriteLimit']);
+        $this->wpService->addFilter('WPSecurity/RateLimit/Api/POST/TimeWindow', [$this, 'getApiWriteWindow']);
+
         $this->wpService->addFilter('WpSecurity/TrustedTypes', [$this, 'trustedTypesConfig']);
         $this->wpService->addFilter('acf/validate_value/key=field_security_tt_name', [$this, 'validateTrustedTypesName'], 10, 4);
         $this->wpService->addFilter('acf/validate_value/key=field_security_tt_endpoint', [$this, 'validateTrustedTypesEndpoint'], 10, 4);
         $this->wpService->addFilter('WpSecurity/Csp', [$this, 'addCspDomains'], 10, 1);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_DOMAIN_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_BYPASS_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
+    }
+
+    public function coopPolicy($current)
+    {
+        $value = $this->acfService->getField('security_coop_policy', 'option');
+        return is_string($value) && $value !== '' ? $value : $current;
+    }
+
+    public function referrerPolicy($current)
+    {
+        $value = $this->acfService->getField('security_referrer_policy', 'option');
+        return is_string($value) && $value !== '' ? $value : $current;
+    }
+
+    public function frameAncestors($current)
+    {
+        $mode = $this->acfService->getField('security_frame_ancestors_mode', 'option');
+        if ($mode === 'none') { return ["'none'"]; }
+        if ($mode === 'self') { return ["'self'"]; }
+        if ($mode !== 'custom') { return $current; }
+        $rows = $this->acfService->getField('security_frame_ancestors_entries', 'option');
+        $origins = [];
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            $origin = is_array($row) ? ($row['origin'] ?? '') : '';
+            if (is_string($origin) && $this->isValidFrameOrigin($origin)) {
+                $origins[] = rtrim($origin, '/');
+            }
+        }
+        return array_merge(["'self'"], $origins);
+    }
+
+    public function validateFrameOrigin($valid, $value, $field, $input)
+    {
+        if ($valid !== true) { return $valid; }
+        return is_string($value) && $this->isValidFrameOrigin($value)
+            ? true
+            : $this->wpService->__('Enter a valid HTTP(S) origin without a path, query, fragment or credentials.', 'wpmu-security');
+    }
+
+    private function isValidFrameOrigin(string $origin): bool
+    {
+        if (filter_var($origin, FILTER_VALIDATE_URL) === false) { return false; }
+        $parts = parse_url($origin);
+        if (!is_array($parts) || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+            || !in_array($parts['path'] ?? '', ['', '/'], true)) { return false; }
+        // Match the CSP source-expression syntax supported by the header builder.
+        return (bool) preg_match('~^https?://[a-zA-Z0-9.-]+(?::[0-9]+)?/?$~D', $origin);
+    }
+
+    public function getApiReadLimit($current) { return $this->positiveIntegerOption('security_api_read_limit', $current, 1000000); }
+    public function getApiReadWindow($current) { return $this->positiveIntegerOption('security_api_read_window', $current, 604800); }
+    public function getApiWriteLimit($current) { return $this->positiveIntegerOption('security_api_write_limit', $current, 1000000); }
+    public function getApiWriteWindow($current) { return $this->positiveIntegerOption('security_api_write_window', $current, 604800); }
+
+    private function positiveIntegerOption(string $field, $current, int $maximum)
+    {
+        $value = $this->acfService->getField($field, 'option');
+        if ((!is_string($value) && !is_int($value)) || !preg_match('/^[0-9]+$/D', (string) $value)) {
+            return $current;
+        }
+        $number = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $maximum]]);
+        return $number === false ? $current : $number;
     }
 
     public function trustedTypesConfig($current)
@@ -112,6 +187,14 @@ class Settings implements HookableInterface
         );
         $acfExportManager->autoExport([
             'settings' => 'group_686794bedb2eb',
+            'coop' => 'group_security_coop',
+
+            'referrer-policy' => 'group_security_referrer',
+
+            'frame-ancestors' => 'group_security_frame_ancestors',
+
+            'api-rate-limits' => 'group_security_api_rate_limits',
+
             'trusted-types' => 'group_security_trusted_types',
         ]);
         $acfExportManager->import();
