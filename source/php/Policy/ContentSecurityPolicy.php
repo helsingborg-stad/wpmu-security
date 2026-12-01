@@ -26,6 +26,8 @@ use WPMUSecurity\Policy\Resolver\DefaultResolver;
  */
 class ContentSecurityPolicy
 {
+    private ?string $scriptNonce = null;
+
     public function __construct(private WpService $wpService){}
 
     /**
@@ -36,7 +38,33 @@ class ContentSecurityPolicy
     public function addHooks(): void
     {
         $this->wpService->addFilter('Website/HTML/output', [$this, 'read'], 10, 1);
+        $this->wpService->addAction('template_redirect', [$this, 'prepareStrictNonce'], 0);
         (new TrustedTypes($this->wpService))->addHooks();
+    }
+
+    /** Set up a fresh nonce before WordPress renders frontend scripts. */
+    public function prepareStrictNonce(): void
+    {
+        $config = $this->wpService->applyFilters('WpSecurity/StrictCsp', []);
+        if (!is_array($config) || empty($config['nonce_strict']) || !in_array($config['mode'] ?? '', ['report-only', 'enforce'], true)) { return; }
+        $nonce = base64_encode(random_bytes(16));
+        if ((new StrictCsp($this->wpService))->candidate(['script-src' => []], $nonce) === null) { return; }
+        $this->scriptNonce = $nonce;
+        if (!defined('DONOTCACHEPAGE')) { define('DONOTCACHEPAGE', true); }
+        if (!headers_sent()) {
+            header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+            header('Pragma: no-cache');
+            header('Expires: Wed, 11 Jan 1984 05:00:00 GMT');
+        }
+        $this->wpService->addFilter('wp_script_attributes', [$this, 'addScriptNonce']);
+        $this->wpService->addFilter('wp_inline_script_attributes', [$this, 'addScriptNonce']);
+    }
+
+    public function addScriptNonce($attributes): array
+    {
+        if (!is_array($attributes)) { return []; }
+        if ($this->scriptNonce !== null) { $attributes['nonce'] = $this->scriptNonce; }
+        return $attributes;
     }
 
     /**
@@ -52,7 +80,7 @@ class ContentSecurityPolicy
 
         $cspPolicies    = $this->getCategorizedDomainsFromMarkup($markup);
         $cspHeader      = $this->createCategorizedCspHeader($cspPolicies);
-        $strict = (new StrictCsp($this->wpService))->candidate($cspPolicies);
+        $strict = (new StrictCsp($this->wpService))->candidate($cspPolicies, $this->scriptNonce);
         if ($strict !== null) {
             $strictHeader = $this->createCategorizedCspHeader($strict['policies']);
             if ($strict['endpoint'] !== '') {

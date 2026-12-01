@@ -8,7 +8,7 @@
                 "name": "security_strict_csp_mode",
                 "label": "Mode",
                 "type": "select",
-                "instructions": "Start in report-only. Enforcement blocks inline scripts and eval and can break your site.",
+                "instructions": "Strict CSP is optional and disabled by default. Existing CSP remains active. Start in report-only before enforcement.",
                 "choices": {
                     "": "Disabled (default)",
                     "report-only": "Report only",
@@ -18,11 +18,22 @@
                 "return_format": "value"
             },
             {
-                "key": "field_security_strict_endpoint",
-                "name": "security_strict_csp_endpoint",
-                "label": "Reporting endpoint",
-                "type": "url",
-                "instructions": "Optional HTTPS URL for CSP violation reports."
+                "key": "field_security_strict_nonce",
+                "name": "security_strict_csp_nonce",
+                "label": "Nonce-based strict CSP",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 0,
+                "instructions": "Optional: use nonces and strict-dynamic for this policy. The existing CSP is unchanged by default. Configure cache bypass at the edge and test report-only before enforcement."
+            },
+            {
+                "key": "field_security_strict_reporting",
+                "name": "security_strict_csp_reporting",
+                "label": "Collect violation reports",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 0,
+                "instructions": "Optionally store reports in Settings \u2192 CSP Reports. Requires HTTPS."
             },
             {
                 "key": "field_security_strict_hashes",

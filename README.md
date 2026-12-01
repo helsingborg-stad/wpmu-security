@@ -119,8 +119,8 @@ setting runs at priority 10; use a later filter priority to override it in code.
 
 Settings → Security → Trusted Types is disabled by default. Report-only emits
 an additional `Content-Security-Policy-Report-Only` header and does not block
-violations. The built-in collector is used when no endpoint is specified, or supply an HTTPS
-`report-uri` endpoint you operate and monitor. Enforcement emits an additional CSP
+violations. Enable **Collect violation reports** to store reports in the built-in
+WordPress collector. Enforcement emits an additional CSP
 header with `require-trusted-types-for 'script'`. Browsers enforce all CSP
 headers together; this does not replace an existing policy. Other server or CDN
 policies, headers and cache hits may change the result and must be configured
@@ -136,7 +136,7 @@ frontend, login, Gutenberg, admin, Modularity and third-party integrations befor
 opting in to enforcement. Existing installations remain disabled on upgrade.
 
 The `WpSecurity/TrustedTypes` filter can supply an array with `mode` (`report-only`
-or `enforce`), optional `policies` (names), and optional HTTPS `endpoint`.
+or `enforce`), optional `policies` (names), and optional `reporting` (boolean).
 Invalid configuration is ignored. The ACF setting runs at priority 10; a later
 filter can override it.
 
@@ -145,8 +145,9 @@ filter can override it.
 Settings → Security → Strict CSP rollout is disabled by default. On themes that
 invoke `Website/HTML/output`, report-only emits a candidate alongside the current
 policy; enforce replaces this plugin's generated policy with that candidate.
-An existing enforced CSP set by another PHP component is left in place. The
-optional HTTPS reporting URL overrides the built-in collector.
+An existing enforced CSP set by another PHP component is left in place. Strict CSP
+and its nonce option are off by default; existing CSP behavior continues until
+an administrator opts in. Report collection is a separate, optional setting.
 
 The candidate removes `'unsafe-eval'` and `'unsafe-inline'` from `script-src`.
 Reviewed, stable inline scripts can be allowed with individual SHA-256 hashes in
@@ -154,35 +155,46 @@ the repeater (enter `sha256-` and the base64 digest, without quotes). Hashes
 must cover the exact script bytes and be updated when the script changes. Inline
 event handlers cannot be approved with these hashes; migrate them to external
 scripts and event listeners. Replace eval and dynamic function construction.
-The candidate retains the existing host allowlist, including hosts discovered
-from markup, and may retain `style-src 'unsafe-inline'`. It is therefore an
-incremental hardening policy, not a nonce/`strict-dynamic` trust-based strict CSP.
-Do not automatically hash all inline response content: that would also trust
-injected content. No nonces are generated, so there are no nonce-bearing cached
-responses to reuse; future nonce support must account for full-page and edge caches.
+With **Nonce-based strict CSP** enabled, the candidate instead uses a fresh,
+cryptographically random nonce and `'strict-dynamic'`, with any approved hashes;
+it does not trust script hosts parsed from markup. WordPress-generated script
+tags and inline scripts receive the nonce through WordPress script attribute
+filters. Trusting those scripts also trusts scripts they load dynamically; audit
+WordPress plugins and any user-controlled data supplied to these APIs. Raw HTML
+script tags do not automatically receive a nonce. Move them to WordPress's script
+APIs or add a reviewed stable hash. Inline event handlers and eval still need
+migration. Styles may still use `style-src 'unsafe-inline'`. When nonce mode is
+off, the existing host-based candidate is retained.
 
-The local Municipio frontend emits inline scripts and styles and the current
-policy permits eval; third-party scripts and site-specific markup can introduce
-further dependencies. Inventory WordPress login/admin and Gutenberg, Municipio,
-Modularity and every active integration on the actual deployment. Collect reports
-in report-only, migrate or explicitly approve reviewed scripts, and verify all
-critical frontend and editorial flows before enforcement. The theme output hook
-is not guaranteed on login, admin, REST, cached or proxy-served responses, so
-this setting does not promise CSP coverage there. Check actual headers, cache
-and CDN behavior in production. A separate trust-based nonce/strict-dynamic
-migration and full dependency inventory remain follow-up work.
+Nonce mode defines `DONOTCACHEPAGE` and sends `Cache-Control: private, no-store`
+and no-cache headers for dynamically generated frontend responses. These are
+requests to caches, not proof that all caches obey them. Explicitly bypass page,
+reverse-proxy and CDN caches for these responses; test cache hits, misses and
+redirects through the real edge, and do not enforce nonce mode until headers and
+HTML are paired and nonces differ across requests. A previously cached response
+may bypass WordPress entirely. This implementation covers frontend pages whose
+theme invokes `Website/HTML/output`; it does not promise coverage on login, admin,
+REST, static, cached or proxy-served responses. On one local Municipio frontend,
+17 of 21 script tags received a nonce; three of the other four were JSON-LD.
+Inventory and test the remaining script and real frontend, Gutenberg, admin,
+Modularity and third-party workflows in report-only before enforcement. The local
+site cannot establish production CDN/cache or integration compatibility.
 
 Developers can supply `WpSecurity/StrictCsp` with `mode` (`report-only` or
-`enforce`), optional `hashes` (an array), and optional HTTPS `endpoint`. Invalid
-configuration is ignored; a later filter can override the ACF settings.
+`enforce`), optional `nonce_strict` and `reporting` (booleans), and `hashes`
+(an array). Invalid configuration is ignored; a later filter can override the
+ACF settings. See the [WordPress Interactivity API CSP guidance](https://developer.wordpress.org/block-editor/reference-guides/interactivity-api/iapi-faq/)
+and [CSP Level 3 strict CSP guidance](https://www.w3.org/TR/CSP3/#strict-csp).
 
 ### Built-in CSP reports
 
-When the staged Trusted Types or CSP settings are enabled,
-an empty reporting endpoint defaults to this site's HTTPS WordPress REST endpoint.
-A configured external HTTPS endpoint takes precedence. On HTTP installations no
-collector URL is added automatically. The collector can only receive reports when
-one of those policies selects it; existing CSP behavior remains unchanged.
+Report collection is disabled by default and can be enabled separately for Trusted
+Types and strict CSP. Reports are sent to this site's built-in HTTPS WordPress
+REST endpoint and shown in Settings → CSP Reports; no reporting URL is needed.
+On HTTP installations no collector URL is emitted. Previously configured external
+reporting URLs are no longer used; explicitly enable collection to use the native
+collector. Report-only still logs violations in browser developer tools when
+collection is off.
 
 Administrators can inspect and clear reports under Settings → CSP Reports. The
 collector keeps at most 100 recent entries, accepts at most 100 requests per minute
