@@ -36,6 +36,7 @@ class ContentSecurityPolicy
     public function addHooks(): void
     {
         $this->wpService->addFilter('Website/HTML/output', [$this, 'read'], 10, 1);
+        (new TrustedTypes($this->wpService))->addHooks();
     }
 
     /**
@@ -64,13 +65,20 @@ class ContentSecurityPolicy
      */
     public function sendCspHeaders($cspHeader): void
     {
+        $trusted = (new TrustedTypes($this->wpService))->header();
+        $ownHeader = $trusted !== null && $trusted[0] === 'Content-Security-Policy'
+            ? $trusted[0] . ': ' . $trusted[1] : null;
+        $hasOwnHeader = false;
         foreach (headers_list() as $header) {
-            if (stripos($header, 'Content-Security-Policy:') === 0) {
-                return;
+            if (stripos($header, 'Content-Security-Policy:') !== 0) { continue; }
+            if ($ownHeader !== null && $header === $ownHeader && !$hasOwnHeader) {
+                $hasOwnHeader = true;
+                continue;
             }
+            return;
         }
         if (!headers_sent()) {
-            header('Content-Security-Policy: ' . $cspHeader);
+            header('Content-Security-Policy: ' . $cspHeader, !$hasOwnHeader);
         }
     }
 
