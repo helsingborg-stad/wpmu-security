@@ -18,6 +18,15 @@
                 "return_format": "value"
             },
             {
+                "key": "field_security_strict_nonce",
+                "name": "security_strict_csp_nonce",
+                "label": "Nonce-based strict CSP",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 0,
+                "instructions": "Trust WordPress-generated scripts with a fresh nonce and enable strict-dynamic. Disables page caching; test report-only and configure cache bypass at the edge."
+            },
+            {
                 "key": "field_security_strict_endpoint",
                 "name": "security_strict_csp_endpoint",
                 "label": "Reporting endpoint",

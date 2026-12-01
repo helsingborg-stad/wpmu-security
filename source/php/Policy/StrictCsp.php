@@ -27,7 +27,7 @@ class StrictCsp
             && parse_url($url, PHP_URL_FRAGMENT) === null;
     }
 
-    public function candidate(array $policies): ?array
+    public function candidate(array $policies, ?string $nonce = null): ?array
     {
         $config = $this->wpService->applyFilters('WpSecurity/StrictCsp', []);
         if (!is_array($config) || !in_array($config['mode'] ?? '', ['report-only', 'enforce'], true)) {
@@ -43,6 +43,11 @@ class StrictCsp
         }
         $scripts = $policies['script-src'] ?? [];
         if (!is_array($scripts)) { return null; }
+        if (!empty($config['nonce_strict'])) {
+            if ($nonce === null || !preg_match('~^[A-Za-z0-9+/]{22}==$~D', $nonce)) { return null; }
+            $policies['script-src'] = array_merge(["'nonce-" . $nonce . "'", "'strict-dynamic'"], array_map(static fn($hash) => "'" . $hash . "'", array_unique($hashes)));
+            return ['mode' => $config['mode'], 'endpoint' => $endpoint, 'policies' => $policies];
+        }
         $scripts = array_values(array_filter($scripts, static fn($source) => !in_array(trim($source), ["'unsafe-inline'", "'unsafe-eval'", "'none'"], true)));
         foreach (array_unique($hashes) as $hash) { $scripts[] = "'" . $hash . "'"; }
         $policies['script-src'] = $scripts ?: ["'none'"];

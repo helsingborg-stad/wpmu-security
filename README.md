@@ -154,27 +154,36 @@ the repeater (enter `sha256-` and the base64 digest, without quotes). Hashes
 must cover the exact script bytes and be updated when the script changes. Inline
 event handlers cannot be approved with these hashes; migrate them to external
 scripts and event listeners. Replace eval and dynamic function construction.
-The candidate retains the existing host allowlist, including hosts discovered
-from markup, and may retain `style-src 'unsafe-inline'`. It is therefore an
-incremental hardening policy, not a nonce/`strict-dynamic` trust-based strict CSP.
-Do not automatically hash all inline response content: that would also trust
-injected content. No nonces are generated, so there are no nonce-bearing cached
-responses to reuse; future nonce support must account for full-page and edge caches.
+With **Nonce-based strict CSP** enabled, the candidate instead uses a fresh,
+cryptographically random nonce and `'strict-dynamic'`, with any approved hashes;
+it does not trust script hosts parsed from markup. WordPress-generated script
+tags and inline scripts receive the nonce through WordPress script attribute
+filters. Trusting those scripts also trusts scripts they load dynamically; audit
+WordPress plugins and any user-controlled data supplied to these APIs. Raw HTML
+script tags do not automatically receive a nonce. Move them to WordPress's script
+APIs or add a reviewed stable hash. Inline event handlers and eval still need
+migration. Styles may still use `style-src 'unsafe-inline'`. When nonce mode is
+off, the existing host-based candidate is retained.
 
-The local Municipio frontend emits inline scripts and styles and the current
-policy permits eval; third-party scripts and site-specific markup can introduce
-further dependencies. Inventory WordPress login/admin and Gutenberg, Municipio,
-Modularity and every active integration on the actual deployment. Collect reports
-in report-only, migrate or explicitly approve reviewed scripts, and verify all
-critical frontend and editorial flows before enforcement. The theme output hook
-is not guaranteed on login, admin, REST, cached or proxy-served responses, so
-this setting does not promise CSP coverage there. Check actual headers, cache
-and CDN behavior in production. A separate trust-based nonce/strict-dynamic
-migration and full dependency inventory remain follow-up work.
+Nonce mode defines `DONOTCACHEPAGE` and sends `Cache-Control: private, no-store`
+and no-cache headers for dynamically generated frontend responses. These are
+requests to caches, not proof that all caches obey them. Explicitly bypass page,
+reverse-proxy and CDN caches for these responses; test cache hits, misses and
+redirects through the real edge, and do not enforce nonce mode until headers and
+HTML are paired and nonces differ across requests. A previously cached response
+may bypass WordPress entirely. This implementation covers frontend pages whose
+theme invokes `Website/HTML/output`; it does not promise coverage on login, admin,
+REST, static, cached or proxy-served responses. On one local Municipio frontend,
+17 of 21 script tags received a nonce; three of the other four were JSON-LD.
+Inventory and test the remaining script and real frontend, Gutenberg, admin,
+Modularity and third-party workflows in report-only before enforcement. The local
+site cannot establish production CDN/cache or integration compatibility.
 
 Developers can supply `WpSecurity/StrictCsp` with `mode` (`report-only` or
-`enforce`), optional `hashes` (an array), and optional HTTPS `endpoint`. Invalid
-configuration is ignored; a later filter can override the ACF settings.
+`enforce`), optional `nonce_strict` (boolean), `hashes` (an array), and HTTPS
+`endpoint`. Invalid configuration is ignored; a later filter can override the
+ACF settings. See the [WordPress Interactivity API CSP guidance](https://developer.wordpress.org/block-editor/reference-guides/interactivity-api/iapi-faq/)
+and [CSP Level 3 strict CSP guidance](https://www.w3.org/TR/CSP3/#strict-csp).
 
 ### Built-in CSP reports
 

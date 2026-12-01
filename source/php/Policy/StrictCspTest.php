@@ -29,4 +29,19 @@ class StrictCspTest extends TestCase
         self::assertNull($strict->candidate($policies));
         self::assertFalse(StrictCsp::validEndpoint('http://reports.example'));
     }
+    public function testNoncePolicyOmitsDiscoveredHosts(): void
+    {
+        $wp = new class extends FakeWpService {
+            public function applyFilters(string $hookName, mixed $value, mixed ...$args): mixed { return ['mode' => 'report-only', 'nonce_strict' => true]; }
+        };
+        $strict = new StrictCsp($wp);
+        $policies = ['script-src' => ["'unsafe-inline'", "'unsafe-eval'", 'untrusted.example']];
+        self::assertNull($strict->candidate($policies));
+        $nonce = base64_encode(random_bytes(16));
+        $candidate = $strict->candidate($policies, $nonce);
+        self::assertSame(["'nonce-" . $nonce . "'", "'strict-dynamic'"], $candidate['policies']['script-src']);
+        self::assertNull($strict->candidate($policies, 'invalid'));
+        self::assertNotSame($nonce, base64_encode(random_bytes(16)));
+    }
+
 }

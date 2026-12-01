@@ -164,7 +164,7 @@ class Settings implements HookableInterface
         $hashes = [];
         foreach (is_array($rows) ? $rows : [] as $row) { $hashes[] = is_array($row) ? ($row['hash'] ?? '') : ''; }
         $endpoint = $this->acfService->getField('security_strict_csp_endpoint', 'option');
-        return ['mode' => $mode, 'hashes' => $hashes, 'endpoint' => is_string($endpoint) ? $endpoint : ''];
+        return ['mode' => $mode, 'hashes' => $hashes, 'endpoint' => is_string($endpoint) ? $endpoint : '', 'nonce_strict' => (bool) $this->acfService->getField('security_strict_csp_nonce', 'option')];
     }
 
     public function validateStrictHash($valid, $value, $field, $input)
