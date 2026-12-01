@@ -36,6 +36,7 @@ class ContentSecurityPolicy
     public function addHooks(): void
     {
         $this->wpService->addFilter('Website/HTML/output', [$this, 'read'], 10, 1);
+        (new TrustedTypes($this->wpService))->addHooks();
     }
 
     /**
@@ -51,6 +52,18 @@ class ContentSecurityPolicy
 
         $cspPolicies    = $this->getCategorizedDomainsFromMarkup($markup);
         $cspHeader      = $this->createCategorizedCspHeader($cspPolicies);
+        $strict = (new StrictCsp($this->wpService))->candidate($cspPolicies);
+        if ($strict !== null) {
+            $strictHeader = $this->createCategorizedCspHeader($strict['policies']);
+            if ($strict['endpoint'] !== '') {
+                $strictHeader .= '; report-uri ' . $strict['endpoint'];
+            }
+            if ($strict['mode'] === 'report-only' && !headers_sent()) {
+                header('Content-Security-Policy-Report-Only: ' . $strictHeader, false);
+            } elseif ($strict['mode'] === 'enforce') {
+                $cspHeader = $strictHeader;
+            }
+        }
         $this->sendCspHeaders($cspHeader);
 
         return $markup;
@@ -64,13 +77,20 @@ class ContentSecurityPolicy
      */
     public function sendCspHeaders($cspHeader): void
     {
+        $trusted = (new TrustedTypes($this->wpService))->header();
+        $ownHeader = $trusted !== null && $trusted[0] === 'Content-Security-Policy'
+            ? $trusted[0] . ': ' . $trusted[1] : null;
+        $hasOwnHeader = false;
         foreach (headers_list() as $header) {
-            if (stripos($header, 'Content-Security-Policy:') === 0) {
-                return;
+            if (stripos($header, 'Content-Security-Policy:') !== 0) { continue; }
+            if ($ownHeader !== null && $header === $ownHeader && !$hasOwnHeader) {
+                $hasOwnHeader = true;
+                continue;
             }
+            return;
         }
         if (!headers_sent()) {
-            header('Content-Security-Policy: ' . $cspHeader);
+            header('Content-Security-Policy: ' . $cspHeader, !$hasOwnHeader);
         }
     }
 
@@ -92,6 +112,19 @@ class ContentSecurityPolicy
                 $implodedDomains = implode(' ', $implodedDomains);
 
                 $csp .= "$policy " . $implodedDomains . "; ";
+            }
+        }
+
+        // Empty configuration preserves existing installations. Accept only source
+        // expressions that cannot inject another directive or response header.
+        $ancestors = $this->wpService->applyFilters('WpSecurity/FrameAncestors', []);
+        if (!array_key_exists('frame-ancestors', $cspPolicies) && is_array($ancestors) && $ancestors !== []) {
+            $valid = array_filter($ancestors, static function ($source): bool {
+                return is_string($source) && (in_array($source, ["'self'", "'none'"], true)
+                    || preg_match('~^https?://(?:\*\.)?[a-zA-Z0-9.-]+(?::[0-9]+)?$~D', $source));
+            });
+            if (count($valid) === count($ancestors) && !(count($valid) > 1 && in_array("'none'", $valid, true))) {
+                $csp .= 'frame-ancestors ' . implode(' ', $valid) . '; ';
             }
         }
 

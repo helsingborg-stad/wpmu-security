@@ -1,0 +1,58 @@
+[
+    {
+        "key": "group_security_strict_csp",
+        "title": "Strict CSP rollout",
+        "fields": [
+            {
+                "key": "field_security_strict_mode",
+                "name": "security_strict_csp_mode",
+                "label": "Mode",
+                "type": "select",
+                "instructions": "Start in report-only. Enforcement blocks inline scripts and eval and can break your site.",
+                "choices": {
+                    "": "Disabled (default)",
+                    "report-only": "Report only",
+                    "enforce": "Enforce"
+                },
+                "default_value": "",
+                "return_format": "value"
+            },
+            {
+                "key": "field_security_strict_endpoint",
+                "name": "security_strict_csp_endpoint",
+                "label": "Reporting endpoint",
+                "type": "url",
+                "instructions": "Optional HTTPS URL for CSP violation reports."
+            },
+            {
+                "key": "field_security_strict_hashes",
+                "name": "security_strict_csp_hashes",
+                "label": "Approved inline script hashes",
+                "type": "repeater",
+                "layout": "table",
+                "instructions": "Add only reviewed, stable inline scripts. Enter SHA-256 hashes without quotes. Inline event handlers require code changes.",
+                "button_label": "Add script hash",
+                "sub_fields": [
+                    {
+                        "key": "field_security_strict_hash",
+                        "name": "hash",
+                        "label": "SHA-256 hash",
+                        "type": "text",
+                        "required": 1
+                    }
+                ]
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]

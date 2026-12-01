@@ -1,0 +1,58 @@
+[
+    {
+        "key": "group_security_trusted_types",
+        "title": "Trusted Types",
+        "fields": [
+            {
+                "key": "field_security_tt_mode",
+                "name": "security_trusted_types_mode",
+                "label": "Mode",
+                "type": "select",
+                "instructions": "Enforcement can break scripts and editing. Start with report-only, configure a reporting endpoint and verify all integrations before enforcing.",
+                "choices": {
+                    "": "Disabled (default)",
+                    "report-only": "Report only",
+                    "enforce": "Enforce"
+                },
+                "default_value": "",
+                "return_format": "value"
+            },
+            {
+                "key": "field_security_tt_endpoint",
+                "name": "security_trusted_types_endpoint",
+                "label": "Reporting endpoint",
+                "type": "url",
+                "instructions": "Optional HTTPS URL that receives CSP violation reports. Report-only does not block violations."
+            },
+            {
+                "key": "field_security_tt_policies",
+                "name": "security_trusted_types_policies",
+                "label": "Allowed policy names",
+                "type": "repeater",
+                "layout": "table",
+                "instructions": "Leave empty to allow policy names without restriction. This does not create a policy.",
+                "button_label": "Add policy name",
+                "sub_fields": [
+                    {
+                        "key": "field_security_tt_name",
+                        "name": "name",
+                        "label": "Policy name",
+                        "type": "text",
+                        "required": 1
+                    }
+                ]
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]
