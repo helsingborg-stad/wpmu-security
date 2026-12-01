@@ -52,11 +52,9 @@ class Settings implements HookableInterface
 
         $this->wpService->addFilter('WpSecurity/TrustedTypes', [$this, 'trustedTypesConfig']);
         $this->wpService->addFilter('acf/validate_value/key=field_security_tt_name', [$this, 'validateTrustedTypesName'], 10, 4);
-        $this->wpService->addFilter('acf/validate_value/key=field_security_tt_endpoint', [$this, 'validateTrustedTypesEndpoint'], 10, 4);
 
         $this->wpService->addFilter('WpSecurity/StrictCsp', [$this, 'strictCspConfig']);
         $this->wpService->addFilter('acf/validate_value/key=field_security_strict_hash', [$this, 'validateStrictHash'], 10, 4);
-        $this->wpService->addFilter('acf/validate_value/key=field_security_strict_endpoint', [$this, 'validateStrictEndpoint'], 10, 4);
         $this->wpService->addFilter('WpSecurity/Csp', [$this, 'addCspDomains'], 10, 1);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_DOMAIN_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_BYPASS_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
@@ -134,8 +132,7 @@ class Settings implements HookableInterface
         foreach (is_array($rows) ? $rows : [] as $row) {
             $policies[] = is_array($row) ? ($row['name'] ?? '') : '';
         }
-        $endpoint = $this->acfService->getField('security_trusted_types_endpoint', 'option');
-        return ['mode' => $mode, 'policies' => $policies, 'endpoint' => is_string($endpoint) ? $endpoint : ''];
+        return ['mode' => $mode, 'policies' => $policies, 'reporting' => (bool) $this->acfService->getField('security_trusted_types_reporting', 'option')];
     }
 
     public function validateTrustedTypesName($valid, $value, $field, $input)
@@ -145,17 +142,6 @@ class Settings implements HookableInterface
             ? true : $this->wpService->__('Enter a valid Trusted Types policy name.', 'wpmu-security');
     }
 
-    public function validateTrustedTypesEndpoint($valid, $value, $field, $input)
-    {
-        if ($valid !== true || $value === '') { return $valid; }
-        $ok = is_string($value) && !preg_match('/[\x00-\x20\x7f;]/', $value)
-            && filter_var($value, FILTER_VALIDATE_URL) !== false
-            && strtolower((string) parse_url($value, PHP_URL_SCHEME)) === 'https'
-            && parse_url($value, PHP_URL_USER) === null && parse_url($value, PHP_URL_PASS) === null
-            && parse_url($value, PHP_URL_FRAGMENT) === null;
-        return $ok ? true : $this->wpService->__('Enter an HTTPS reporting URL without credentials or a fragment.', 'wpmu-security');
-    }
-
     public function strictCspConfig($current)
     {
         $mode = $this->acfService->getField('security_strict_csp_mode', 'option');
@@ -163,20 +149,13 @@ class Settings implements HookableInterface
         $rows = $this->acfService->getField('security_strict_csp_hashes', 'option');
         $hashes = [];
         foreach (is_array($rows) ? $rows : [] as $row) { $hashes[] = is_array($row) ? ($row['hash'] ?? '') : ''; }
-        $endpoint = $this->acfService->getField('security_strict_csp_endpoint', 'option');
-        return ['mode' => $mode, 'hashes' => $hashes, 'endpoint' => is_string($endpoint) ? $endpoint : '', 'nonce_strict' => (bool) $this->acfService->getField('security_strict_csp_nonce', 'option')];
+        return ['mode' => $mode, 'hashes' => $hashes, 'reporting' => (bool) $this->acfService->getField('security_strict_csp_reporting', 'option'), 'nonce_strict' => (bool) $this->acfService->getField('security_strict_csp_nonce', 'option')];
     }
 
     public function validateStrictHash($valid, $value, $field, $input)
     {
         if ($valid !== true) { return $valid; }
         return \WPMUSecurity\Policy\StrictCsp::validHash($value) ? true : $this->wpService->__('Enter a SHA-256 CSP hash (sha256- followed by base64).', 'wpmu-security');
-    }
-
-    public function validateStrictEndpoint($valid, $value, $field, $input)
-    {
-        if ($valid !== true || $value === '') { return $valid; }
-        return \WPMUSecurity\Policy\StrictCsp::validEndpoint($value) ? true : $this->wpService->__('Enter an HTTPS reporting URL without credentials or a fragment.', 'wpmu-security');
     }
 
     /**

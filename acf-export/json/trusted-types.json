@@ -8,7 +8,7 @@
                 "name": "security_trusted_types_mode",
                 "label": "Mode",
                 "type": "select",
-                "instructions": "Enforcement can break scripts and editing. Start with report-only, configure a reporting endpoint and verify all integrations before enforcing.",
+                "instructions": "Enforcement can break scripts and editing. Start with report-only and verify all integrations before enforcing.",
                 "choices": {
                     "": "Disabled (default)",
                     "report-only": "Report only",
@@ -18,11 +18,13 @@
                 "return_format": "value"
             },
             {
-                "key": "field_security_tt_endpoint",
-                "name": "security_trusted_types_endpoint",
-                "label": "Reporting endpoint",
-                "type": "url",
-                "instructions": "Optional HTTPS URL that receives CSP violation reports. Report-only does not block violations."
+                "key": "field_security_tt_reporting",
+                "name": "security_trusted_types_reporting",
+                "label": "Collect violation reports",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 0,
+                "instructions": "Optionally store reports in Settings \u2192 CSP Reports. Requires HTTPS."
             },
             {
                 "key": "field_security_tt_policies",

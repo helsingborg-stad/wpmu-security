@@ -119,8 +119,8 @@ setting runs at priority 10; use a later filter priority to override it in code.
 
 Settings → Security → Trusted Types is disabled by default. Report-only emits
 an additional `Content-Security-Policy-Report-Only` header and does not block
-violations. The built-in collector is used when no endpoint is specified, or supply an HTTPS
-`report-uri` endpoint you operate and monitor. Enforcement emits an additional CSP
+violations. Enable **Collect violation reports** to store reports in the built-in
+WordPress collector. Enforcement emits an additional CSP
 header with `require-trusted-types-for 'script'`. Browsers enforce all CSP
 headers together; this does not replace an existing policy. Other server or CDN
 policies, headers and cache hits may change the result and must be configured
@@ -136,7 +136,7 @@ frontend, login, Gutenberg, admin, Modularity and third-party integrations befor
 opting in to enforcement. Existing installations remain disabled on upgrade.
 
 The `WpSecurity/TrustedTypes` filter can supply an array with `mode` (`report-only`
-or `enforce`), optional `policies` (names), and optional HTTPS `endpoint`.
+or `enforce`), optional `policies` (names), and optional `reporting` (boolean).
 Invalid configuration is ignored. The ACF setting runs at priority 10; a later
 filter can override it.
 
@@ -145,8 +145,9 @@ filter can override it.
 Settings → Security → Strict CSP rollout is disabled by default. On themes that
 invoke `Website/HTML/output`, report-only emits a candidate alongside the current
 policy; enforce replaces this plugin's generated policy with that candidate.
-An existing enforced CSP set by another PHP component is left in place. The
-optional HTTPS reporting URL overrides the built-in collector.
+An existing enforced CSP set by another PHP component is left in place. Strict CSP
+and its nonce option are off by default; existing CSP behavior continues until
+an administrator opts in. Report collection is a separate, optional setting.
 
 The candidate removes `'unsafe-eval'` and `'unsafe-inline'` from `script-src`.
 Reviewed, stable inline scripts can be allowed with individual SHA-256 hashes in
@@ -180,18 +181,20 @@ Modularity and third-party workflows in report-only before enforcement. The loca
 site cannot establish production CDN/cache or integration compatibility.
 
 Developers can supply `WpSecurity/StrictCsp` with `mode` (`report-only` or
-`enforce`), optional `nonce_strict` (boolean), `hashes` (an array), and HTTPS
-`endpoint`. Invalid configuration is ignored; a later filter can override the
+`enforce`), optional `nonce_strict` and `reporting` (booleans), and `hashes`
+(an array). Invalid configuration is ignored; a later filter can override the
 ACF settings. See the [WordPress Interactivity API CSP guidance](https://developer.wordpress.org/block-editor/reference-guides/interactivity-api/iapi-faq/)
 and [CSP Level 3 strict CSP guidance](https://www.w3.org/TR/CSP3/#strict-csp).
 
 ### Built-in CSP reports
 
-When the staged Trusted Types or CSP settings are enabled,
-an empty reporting endpoint defaults to this site's HTTPS WordPress REST endpoint.
-A configured external HTTPS endpoint takes precedence. On HTTP installations no
-collector URL is added automatically. The collector can only receive reports when
-one of those policies selects it; existing CSP behavior remains unchanged.
+Report collection is disabled by default and can be enabled separately for Trusted
+Types and strict CSP. Reports are sent to this site's built-in HTTPS WordPress
+REST endpoint and shown in Settings → CSP Reports; no reporting URL is needed.
+On HTTP installations no collector URL is emitted. Previously configured external
+reporting URLs are no longer used; explicitly enable collection to use the native
+collector. Report-only still logs violations in browser developer tools when
+collection is off.
 
 Administrators can inspect and clear reports under Settings → CSP Reports. The
 collector keeps at most 100 recent entries, accepts at most 100 requests per minute

@@ -22,12 +22,16 @@ class CspReports
 
     public function defaultEndpoint($config)
     {
-        if (!is_array($config) || !in_array($config['mode'] ?? '', ['report-only', 'enforce'], true) || !empty($config['endpoint'])) {
-            return $config;
-        }
-        $url = get_rest_url(null, 'wpmu-security/v1/csp-reports');
-        // Production policy validation requires HTTPS; do not emit an unusable URL.
-        if (strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https') {
+        return self::selectEndpoint($config, get_rest_url(null, 'wpmu-security/v1/csp-reports'));
+    }
+
+    /** Enable collection only when requested, using this site's HTTPS endpoint. */
+    public static function selectEndpoint($config, $url)
+    {
+        if (!is_array($config)) { return $config; }
+        unset($config['endpoint']);
+        if (!in_array($config['mode'] ?? '', ['report-only', 'enforce'], true) || empty($config['reporting'])) { return $config; }
+        if (is_string($url) && strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https') {
             $config['endpoint'] = $url;
         }
         return $config;
