@@ -37,6 +37,12 @@ class ResponseSecurityHeaders
             'X-Content-Type-Options' => 'nosniff',
         ];
 
+        // Opt in to avoid breaking existing cross-origin popup integrations.
+        $coop = $this->wpService->applyFilters('WPMUSecurity/Headers/CrossOriginOpenerPolicy', '');
+        if (in_array($coop, ['same-origin', 'same-origin-allow-popups', 'unsafe-none'], true)) {
+            $defaults['Cross-Origin-Opener-Policy'] = $coop;
+        }
+
         foreach ($defaults as $name => $value) {
             if (!in_array(strtolower($name), $existingHeaders, true)) {
                 header("{$name}: {$value}");
