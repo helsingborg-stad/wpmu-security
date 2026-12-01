@@ -119,8 +119,8 @@ setting runs at priority 10; use a later filter priority to override it in code.
 
 Settings → Security → Trusted Types is disabled by default. Report-only emits
 an additional `Content-Security-Policy-Report-Only` header and does not block
-violations. Supply an HTTPS `report-uri` endpoint you operate and monitor; the
-plugin does not collect or store reports. Enforcement emits an additional CSP
+violations. The built-in collector is used when no endpoint is specified, or supply an HTTPS
+`report-uri` endpoint you operate and monitor. Enforcement emits an additional CSP
 header with `require-trusted-types-for 'script'`. Browsers enforce all CSP
 headers together; this does not replace an existing policy. Other server or CDN
 policies, headers and cache hits may change the result and must be configured
@@ -146,7 +146,7 @@ Settings → Security → Strict CSP rollout is disabled by default. On themes t
 invoke `Website/HTML/output`, report-only emits a candidate alongside the current
 policy; enforce replaces this plugin's generated policy with that candidate.
 An existing enforced CSP set by another PHP component is left in place. The
-optional HTTPS reporting URL must be operated and monitored separately.
+optional HTTPS reporting URL overrides the built-in collector.
 
 The candidate removes `'unsafe-eval'` and `'unsafe-inline'` from `script-src`.
 Reviewed, stable inline scripts can be allowed with individual SHA-256 hashes in
@@ -175,3 +175,23 @@ migration and full dependency inventory remain follow-up work.
 Developers can supply `WpSecurity/StrictCsp` with `mode` (`report-only` or
 `enforce`), optional `hashes` (an array), and optional HTTPS `endpoint`. Invalid
 configuration is ignored; a later filter can override the ACF settings.
+
+### Built-in CSP reports
+
+When the staged Trusted Types or CSP settings are enabled,
+an empty reporting endpoint defaults to this site's HTTPS WordPress REST endpoint.
+A configured external HTTPS endpoint takes precedence. On HTTP installations no
+collector URL is added automatically. The collector can only receive reports when
+one of those policies selects it; existing CSP behavior remains unchanged.
+
+Administrators can inspect and clear reports under Settings → CSP Reports. The
+collector keeps at most 100 recent entries, accepts at most 100 requests per minute
+per site, and rejects request bodies over 16 KiB. It stores only the directive,
+blocked origin or type, and receipt time: page URLs, paths, queries, script samples,
+IP addresses and user agents are not retained by the plugin. Reports older than
+seven days are hidden and are purged on the next report or daily WordPress cron
+run (cron may be delayed on inactive sites). The quota is global, so an abusive
+client can temporarily crowd out legitimate reports; web-server or edge rate
+limits are recommended for public deployments. Reports are untrusted and may be
+lost under concurrent updates, so this is a diagnostic sample, not an audit log.
+The web server and infrastructure may maintain their own request logs.
