@@ -1,19 +1,19 @@
 [
     {
         "key": "group_security_coop",
-        "title": "Cross-Origin Opener Policy",
+        "title": "Separate browser windows",
         "fields": [
             {
                 "key": "field_security_coop_policy",
-                "label": "Window isolation",
+                "label": "Protection for other browser windows",
                 "name": "security_coop_policy",
                 "type": "select",
-                "instructions": "Same origin can break sign-in and payment popups. Allow popups is not limited to selected domains. A server or CDN may override this setting.",
+                "instructions": "Choose whether pages opened by this site can communicate with it. Stronger protection can stop sign-in or payment popups from working. Test those flows after changing this setting.",
                 "choices": {
-                    "": "Disabled (default)",
-                    "same-origin": "Same origin",
-                    "same-origin-allow-popups": "Same origin, allow popups",
-                    "unsafe-none": "No isolation (unsafe-none)"
+                    "": "Off (default)",
+                    "same-origin": "Only this site",
+                    "same-origin-allow-popups": "Only this site; allow popups",
+                    "unsafe-none": "Allow communication with other sites"
                 },
                 "default_value": "",
                 "return_format": "value"

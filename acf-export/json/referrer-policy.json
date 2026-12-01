@@ -1,24 +1,24 @@
 [
     {
         "key": "group_security_referrer",
-        "title": "Referrer Policy",
+        "title": "Information shared when visitors follow links",
         "fields": [
             {
                 "key": "field_security_referrer_policy",
-                "label": "Referrer information",
+                "label": "Information shared with the next site",
                 "name": "security_referrer_policy",
                 "type": "select",
-                "instructions": "The default sends the origin only. A server, proxy or CDN may override this setting; check actual responses after changing it.",
+                "instructions": "Choose how much of the current page address is shared when a visitor follows a link. The default shares only this site\u2019s address. Other server settings may change the result.",
                 "choices": {
-                    "": "Existing default (origin)",
-                    "no-referrer": "Never send a referrer",
-                    "same-origin": "Same origin only",
-                    "origin": "Origin only",
-                    "strict-origin": "Origin, except HTTPS to HTTP",
-                    "strict-origin-when-cross-origin": "Full URL on same origin; origin across origins, except HTTPS to HTTP",
-                    "origin-when-cross-origin": "Full URL on same origin; origin across origins",
-                    "no-referrer-when-downgrade": "Full URL, except HTTPS to HTTP",
-                    "unsafe-url": "Always send the full URL (less private)"
+                    "": "Default: share this site\u2019s address",
+                    "no-referrer": "Do not share an address",
+                    "same-origin": "Only with this site",
+                    "origin": "Share only this site\u2019s address",
+                    "strict-origin": "Share this site\u2019s address, except with less secure sites",
+                    "strict-origin-when-cross-origin": "Full page address within this site; site address with other secure sites",
+                    "origin-when-cross-origin": "Full page address within this site; site address with other sites",
+                    "no-referrer-when-downgrade": "Full page address, except with less secure sites",
+                    "unsafe-url": "Always share the full page address (less private)"
                 },
                 "default_value": "",
                 "return_format": "value"

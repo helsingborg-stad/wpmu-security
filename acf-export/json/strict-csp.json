@@ -1,18 +1,18 @@
 [
     {
         "key": "group_security_strict_csp",
-        "title": "Strict CSP rollout",
+        "title": "Additional script protection (strict CSP)",
         "fields": [
             {
                 "key": "field_security_strict_mode",
                 "name": "security_strict_csp_mode",
-                "label": "Mode",
+                "label": "How should this protection work?",
                 "type": "select",
-                "instructions": "Strict CSP is optional and disabled by default. Existing CSP remains active. Start in report-only before enforcement.",
+                "instructions": "This optional protection applies tighter rules to scripts. It is off by default, so the existing protection continues unchanged. Start with reports only and test the site before blocking anything.",
                 "choices": {
-                    "": "Disabled (default)",
-                    "report-only": "Report only",
-                    "enforce": "Enforce"
+                    "": "Off (default)",
+                    "report-only": "Reports only (do not block)",
+                    "enforce": "Block unsafe activity"
                 },
                 "default_value": "",
                 "return_format": "value"
@@ -20,34 +20,34 @@
             {
                 "key": "field_security_strict_nonce",
                 "name": "security_strict_csp_nonce",
-                "label": "Nonce-based strict CSP",
+                "label": "Use stronger script verification",
                 "type": "true_false",
                 "ui": 1,
                 "default_value": 0,
-                "instructions": "Optional: use nonces and strict-dynamic for this policy. The existing CSP is unchanged by default. Configure cache bypass at the edge and test report-only before enforcement."
+                "instructions": "Advanced: give approved scripts a unique pass for each page load. This requires page-cache changes and can break scripts. Ask a site administrator to configure and test caching before turning it on."
             },
             {
                 "key": "field_security_strict_reporting",
                 "name": "security_strict_csp_reporting",
-                "label": "Collect violation reports",
+                "label": "Save reports in WordPress",
                 "type": "true_false",
                 "ui": 1,
                 "default_value": 0,
-                "instructions": "Optionally store reports in Settings \u2192 CSP Reports. Requires HTTPS."
+                "instructions": "When on, reports are saved under Settings \u2192 Security reports. This requires HTTPS. Reports only mode still shows problems in the browser developer tools when saving is off."
             },
             {
                 "key": "field_security_strict_hashes",
                 "name": "security_strict_csp_hashes",
-                "label": "Approved inline script hashes",
+                "label": "Approved script fingerprints",
                 "type": "repeater",
                 "layout": "table",
-                "instructions": "Add only reviewed, stable inline scripts. Enter SHA-256 hashes without quotes. Inline event handlers require code changes.",
-                "button_label": "Add script hash",
+                "instructions": "Advanced: add a fingerprint (SHA-256 hash) for each reviewed inline script that must be allowed. If the script changes, its fingerprint must also change. Ask a developer for help.",
+                "button_label": "Add a fingerprint",
                 "sub_fields": [
                     {
                         "key": "field_security_strict_hash",
                         "name": "hash",
-                        "label": "SHA-256 hash",
+                        "label": "Script fingerprint (SHA-256)",
                         "type": "text",
                         "required": 1
                     }

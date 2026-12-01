@@ -142,7 +142,7 @@ class CspReports
 
     public function registerPage(): void
     {
-        add_options_page(__('CSP Reports', 'wpmu-security'), __('CSP Reports', 'wpmu-security'), 'manage_options', 'wpmu-csp-reports', [$this, 'render']);
+        add_options_page(__('Security reports', 'wpmu-security'), __('Security reports', 'wpmu-security'), 'manage_options', 'wpmu-csp-reports', [$this, 'render']);
     }
 
     public function render(): void
@@ -150,17 +150,17 @@ class CspReports
         if (!current_user_can('manage_options')) { wp_die(esc_html__('Access denied.', 'wpmu-security')); }
         $reports = get_option(self::OPTION, []);
         $reports = is_array($reports) ? array_reverse($reports) : [];
-        echo '<div class="wrap"><h1>' . esc_html__('CSP Reports', 'wpmu-security') . '</h1><p>' . esc_html__('Recent browser reports. URLs are reduced to origins; paths, queries and script samples are not stored. Reports expire after seven days and the list is limited to 100.', 'wpmu-security') . '</p>';
-        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Received (UTC)', 'wpmu-security') . '</th><th>' . esc_html__('Directive', 'wpmu-security') . '</th><th>' . esc_html__('Blocked origin or type', 'wpmu-security') . '</th></tr></thead><tbody>';
+        echo '<div class="wrap"><h1>' . esc_html__('Security reports', 'wpmu-security') . '</h1><p>' . esc_html__('Recent reports about blocked or potentially unsafe activity. Only the website address and type of problem are saved, not page paths, search terms or script contents. Up to 100 reports are kept for seven days.', 'wpmu-security') . '</p>';
+        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Received (UTC)', 'wpmu-security') . '</th><th>' . esc_html__('Rule', 'wpmu-security') . '</th><th>' . esc_html__('Website or activity', 'wpmu-security') . '</th></tr></thead><tbody>';
         $count = 0;
         foreach ($reports as $row) {
             if (!is_array($row) || ($row['time'] ?? 0) < time() - self::RETENTION) { continue; }
             echo '<tr><td>' . esc_html(gmdate('Y-m-d H:i:s', (int) $row['time'])) . '</td><td>' . esc_html($row['directive'] ?? '') . '</td><td>' . esc_html($row['blocked'] ?? '') . '</td></tr>'; $count++;
         }
-        if (!$count) { echo '<tr><td colspan="3">' . esc_html__('No reports yet.', 'wpmu-security') . '</td></tr>'; }
+        if (!$count) { echo '<tr><td colspan="3">' . esc_html__('No reports have been saved yet.', 'wpmu-security') . '</td></tr>'; }
         echo '</tbody></table><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="wpmu_clear_csp_reports">';
         wp_nonce_field('wpmu_clear_csp_reports');
-        submit_button(__('Clear reports', 'wpmu-security'), 'secondary');
+        submit_button(__('Delete all reports', 'wpmu-security'), 'secondary');
         echo '</form></div>';
     }
 
