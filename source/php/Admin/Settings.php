@@ -41,6 +41,9 @@ class Settings implements HookableInterface
         $this->wpService->addFilter('WPMUSecurity/Headers/CrossOriginOpenerPolicy', [$this, 'coopPolicy'], 10, 1);
 
         $this->wpService->addFilter('WPMUSecurity/Headers/ReferrerPolicy', [$this, 'referrerPolicy'], 10, 1);
+
+        $this->wpService->addFilter('WpSecurity/FrameAncestors', [$this, 'frameAncestors'], 10, 1);
+        $this->wpService->addFilter('acf/validate_value/key=field_security_frame_origin_url', [$this, 'validateFrameOrigin'], 10, 4);
         $this->wpService->addFilter('WpSecurity/Csp', [$this, 'addCspDomains'], 10, 1);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_DOMAIN_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
         $this->wpService->addFilter('acf/update_value/key=' . self::ACF_BYPASS_KEY, [$this, 'sanitizeDomainFieldOnSave'], 10, 3);
@@ -56,6 +59,42 @@ class Settings implements HookableInterface
     {
         $value = $this->acfService->getField('security_referrer_policy', 'option');
         return is_string($value) && $value !== '' ? $value : $current;
+    }
+
+    public function frameAncestors($current)
+    {
+        $mode = $this->acfService->getField('security_frame_ancestors_mode', 'option');
+        if ($mode === 'none') { return ["'none'"]; }
+        if ($mode === 'self') { return ["'self'"]; }
+        if ($mode !== 'custom') { return $current; }
+        $rows = $this->acfService->getField('security_frame_ancestors_entries', 'option');
+        $origins = [];
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            $origin = is_array($row) ? ($row['origin'] ?? '') : '';
+            if (is_string($origin) && $this->isValidFrameOrigin($origin)) {
+                $origins[] = rtrim($origin, '/');
+            }
+        }
+        return array_merge(["'self'"], $origins);
+    }
+
+    public function validateFrameOrigin($valid, $value, $field, $input)
+    {
+        if ($valid !== true) { return $valid; }
+        return is_string($value) && $this->isValidFrameOrigin($value)
+            ? true
+            : $this->wpService->__('Enter a valid HTTP(S) origin without a path, query, fragment or credentials.', 'wpmu-security');
+    }
+
+    private function isValidFrameOrigin(string $origin): bool
+    {
+        if (filter_var($origin, FILTER_VALIDATE_URL) === false) { return false; }
+        $parts = parse_url($origin);
+        if (!is_array($parts) || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+            || !in_array($parts['path'] ?? '', ['', '/'], true)) { return false; }
+        // Match the CSP source-expression syntax supported by the header builder.
+        return (bool) preg_match('~^https?://[a-zA-Z0-9.-]+(?::[0-9]+)?/?$~D', $origin);
     }
 
     /**
@@ -96,6 +135,8 @@ class Settings implements HookableInterface
             'coop' => 'group_security_coop',
 
             'referrer-policy' => 'group_security_referrer',
+
+            'frame-ancestors' => 'group_security_frame_ancestors',
         ]);
         $acfExportManager->import();
     }
