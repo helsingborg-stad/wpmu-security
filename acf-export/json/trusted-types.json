@@ -1,0 +1,60 @@
+[
+    {
+        "key": "group_security_trusted_types",
+        "title": "Protect against unsafe scripts (Trusted Types)",
+        "fields": [
+            {
+                "key": "field_security_tt_mode",
+                "name": "security_trusted_types_mode",
+                "label": "How should this protection work?",
+                "type": "select",
+                "instructions": "This optional protection can prevent unsafe changes to pages. Start with reports only, then test editing and connected services before blocking anything.",
+                "choices": {
+                    "": "Off (default)",
+                    "report-only": "Reports only (do not block)",
+                    "enforce": "Block unsafe activity"
+                },
+                "default_value": "",
+                "return_format": "value"
+            },
+            {
+                "key": "field_security_tt_reporting",
+                "name": "security_trusted_types_reporting",
+                "label": "Save reports in WordPress",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 0,
+                "instructions": "When on, reports are saved under Settings \u2192 Security reports. This requires HTTPS. Reports only mode still shows problems in the browser developer tools when saving is off."
+            },
+            {
+                "key": "field_security_tt_policies",
+                "name": "security_trusted_types_policies",
+                "label": "Approved policy names",
+                "type": "repeater",
+                "layout": "table",
+                "instructions": "Advanced: list the names your site\u2019s scripts use. Leave empty to allow any name. Adding a name does not create a policy.",
+                "button_label": "Add policy name",
+                "sub_fields": [
+                    {
+                        "key": "field_security_tt_name",
+                        "name": "name",
+                        "label": "Policy name",
+                        "type": "text",
+                        "required": 1
+                    }
+                ]
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]

@@ -1,0 +1,70 @@
+[
+    {
+        "key": "group_security_api_rate_limits",
+        "title": "Limit automated requests",
+        "fields": [
+            {
+                "key": "field_security_api_limits_info",
+                "type": "message",
+                "label": "",
+                "name": "",
+                "message": "Limit how often a visitor or service can request information or send changes through the site\u2019s API. Limits apply separately to each API address and visitor. Editors are exempt. These limits require a persistent object cache; ask a site administrator to check it. Leave a field empty to keep its current default. OPTIONS requests count against both limits."
+            },
+            {
+                "key": "field_security_api_read_limit",
+                "label": "Reading information: maximum requests",
+                "name": "security_api_read_limit",
+                "type": "number",
+                "min": 1,
+                "max": 1000000,
+                "step": 1,
+                "placeholder": "600",
+                "instructions": "Default: 600 requests to each API address."
+            },
+            {
+                "key": "field_security_api_read_window",
+                "label": "Reading information: time period (seconds)",
+                "name": "security_api_read_window",
+                "type": "number",
+                "min": 1,
+                "max": 604800,
+                "step": 1,
+                "placeholder": "300",
+                "instructions": "Default: 300 seconds (5 minutes)."
+            },
+            {
+                "key": "field_security_api_write_limit",
+                "label": "Sending changes: maximum requests",
+                "name": "security_api_write_limit",
+                "type": "number",
+                "min": 1,
+                "max": 1000000,
+                "step": 1,
+                "placeholder": "50",
+                "instructions": "Default: 50 requests to each API address."
+            },
+            {
+                "key": "field_security_api_write_window",
+                "label": "Sending changes: time period (seconds)",
+                "name": "security_api_write_window",
+                "type": "number",
+                "min": 1,
+                "max": 604800,
+                "step": 1,
+                "placeholder": "300",
+                "instructions": "Default: 300 seconds (5 minutes)."
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]

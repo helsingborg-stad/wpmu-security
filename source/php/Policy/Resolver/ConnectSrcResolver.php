@@ -32,7 +32,7 @@ class ConnectSrcResolver implements DomainResolverInterface {
           $value = $this->urlHelper->normalize($attr->value);
 
           //Regex match for URLs
-          if (preg_match_all('/https?:\/\/[^\s"\'>]+/i', $value, $matches)) {
+          if (preg_match_all('/https?:\/\/[^\s"\'>)`,;]+/i', $value, $matches)) {
               foreach ($matches[0] as $url) {
                   $host = $this->extractHostWithPort($url);
                   if ($host) {
@@ -60,7 +60,7 @@ class ConnectSrcResolver implements DomainResolverInterface {
         }
 
         if (!$node->hasAttribute('src') && trim($node->textContent) !== '') {
-            if (preg_match_all('/https?:\\\\?\/\\\\?\/[^\s"\'>\\\\]+/i', $node->textContent, $matches)) {
+            if (preg_match_all('/https?:\\\\?\/\\\\?\/[^\s"\'>)`,;\\\\]+/i', $node->textContent, $matches)) {
                 foreach ($matches[0] as $url) {
                     $normalizedUrl = $this->urlHelper->normalize($url);
                     if ($normalizedUrl) {

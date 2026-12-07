@@ -1,0 +1,69 @@
+[
+    {
+        "key": "group_security_strict_csp",
+        "title": "Additional script protection (strict CSP)",
+        "fields": [
+            {
+                "key": "field_security_strict_mode",
+                "name": "security_strict_csp_mode",
+                "label": "How should this protection work?",
+                "type": "select",
+                "instructions": "This optional protection applies tighter rules to scripts. It is off by default, so the existing protection continues unchanged. Start with reports only and test the site before blocking anything.",
+                "choices": {
+                    "": "Off (default)",
+                    "report-only": "Reports only (do not block)",
+                    "enforce": "Block unsafe activity"
+                },
+                "default_value": "",
+                "return_format": "value"
+            },
+            {
+                "key": "field_security_strict_nonce",
+                "name": "security_strict_csp_nonce",
+                "label": "Use stronger script verification",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 0,
+                "instructions": "Advanced: give approved scripts a unique pass for each page load. This requires page-cache changes and can break scripts. Ask a site administrator to configure and test caching before turning it on."
+            },
+            {
+                "key": "field_security_strict_reporting",
+                "name": "security_strict_csp_reporting",
+                "label": "Save reports in WordPress",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 0,
+                "instructions": "When on, reports are saved under Settings \u2192 Security reports. This requires HTTPS. Reports only mode still shows problems in the browser developer tools when saving is off."
+            },
+            {
+                "key": "field_security_strict_hashes",
+                "name": "security_strict_csp_hashes",
+                "label": "Approved script fingerprints",
+                "type": "repeater",
+                "layout": "table",
+                "instructions": "Advanced: add a fingerprint (SHA-256 hash) for each reviewed inline script that must be allowed. If the script changes, its fingerprint must also change. Ask a developer for help.",
+                "button_label": "Add a fingerprint",
+                "sub_fields": [
+                    {
+                        "key": "field_security_strict_hash",
+                        "name": "hash",
+                        "label": "Script fingerprint (SHA-256)",
+                        "type": "text",
+                        "required": 1
+                    }
+                ]
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]

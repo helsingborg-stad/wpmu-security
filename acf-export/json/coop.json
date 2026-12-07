@@ -1,0 +1,34 @@
+[
+    {
+        "key": "group_security_coop",
+        "title": "Separate browser windows",
+        "fields": [
+            {
+                "key": "field_security_coop_policy",
+                "label": "Protection for other browser windows",
+                "name": "security_coop_policy",
+                "type": "select",
+                "instructions": "Choose whether pages opened by this site can communicate with it. Stronger protection can stop sign-in or payment popups from working. Test those flows after changing this setting.",
+                "choices": {
+                    "": "Off (default)",
+                    "same-origin": "Only this site",
+                    "same-origin-allow-popups": "Only this site; allow popups",
+                    "unsafe-none": "Allow communication with other sites"
+                },
+                "default_value": "",
+                "return_format": "value"
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]

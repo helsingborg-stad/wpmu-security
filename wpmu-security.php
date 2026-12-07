@@ -3,7 +3,7 @@
 /*
  * Plugin Name:    WPMU Security
  * Description:    Adds basic security features to WordPress.
- * Version: 1.12.1
+ * Version: 1.12.13
  * Author:         Sebastian Thulin
  * Author URI:     https://github.com/helsingborg-stad
  * License:        MIT
@@ -47,6 +47,7 @@ class WPMUSecurity
         $this->setupXmlRpc($wpService);
         $this->setupCommentSanitization($wpService);
         $this->setupContentSecurityPolicy($wpService, $config);
+        (new \WPMUSecurity\Policy\CspReports())->addHooks();
         $this->setupPermissionsPolicy($wpService);
         $this->setupResponseSecurityHeaders($wpService);
         $this->setUpAdminOptionsPage($wpService, $acfService);
@@ -256,7 +257,13 @@ class WPMUSecurity
                 false,
                 $wpService->pluginBasename(dirname(__FILE__)) . '/languages',
             );
-        });
+            // MU plugins are not under WP_PLUGIN_DIR; load bundled translations
+            // from this plugin's own directory for both installation types.
+            $catalog = __DIR__ . '/languages/wpmu-security-' . $wpService->determineLocale() . '.mo';
+            if (is_readable($catalog)) {
+                $wpService->loadTextdomain('wpmu-security', $catalog);
+            }
+        }, 0);
     }
 
     private function setupFrameAcceptance($wpService, $acfService)

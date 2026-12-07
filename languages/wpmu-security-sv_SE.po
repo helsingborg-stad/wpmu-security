@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmu-security\n"
-"POT-Creation-Date: 2025-05-26T12:56:44+00:00\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 15:13+0100\n"
 "PO-Revision-Date: 2025-05-26 14:49+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -11,37 +11,437 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.5\n"
-"X-Domain: algolia-index-js-searchpage\n"
+"X-Domain: wpmu-security\n"
 
-#. Plugin Name of the plugin
-#: wpmu-security.php
-msgid "WPMU Security"
-msgstr "Säkerhet för WordPress"
+#: acf-export/php/frame-ancestors.php:5
+msgid "Allow other sites to display this site"
+msgstr "Tillåt andra webbplatser att visa webbplatsen"
 
-#. Description of the plugin
-#: wpmu-security.php
-msgid "Adds basic security features to WordPress."
-msgstr "Lägger till grundläggande säkerhetsfunktioner till WordPress."
+#: acf-export/php/frame-ancestors.php:8
+msgid "Which sites may display this site in a frame?"
+msgstr "Vilka webbplatser får visa webbplatsen i en ram?"
 
-#. Author of the plugin
-#: wpmu-security.php
-msgid "Sebastian Thulin"
+#: acf-export/php/frame-ancestors.php:10
+msgid "Choose which websites may display this site inside a frame. Other server security settings can also block this, so test the result after making changes."
+msgstr "Välj vilka webbplatser som får visa webbplatsen inuti en ram. Andra säkerhetsinställningar på servern kan också blockera detta, så testa resultatet efter en ändring."
+
+#: acf-export/php/frame-ancestors.php:11
+msgid "Keep current setting (default)"
+msgstr "Behåll nuvarande inställning (standard)"
+
+#: acf-export/php/frame-ancestors.php:11
+msgid "No sites"
+msgstr "Inga webbplatser"
+
+#: acf-export/php/frame-ancestors.php:11 acf-export/php/referrer-policy.php:13
+msgid "Only with this site"
+msgstr "Bara med den här webbplatsen"
+
+#: acf-export/php/frame-ancestors.php:11
+msgid "This site and selected other sites"
+msgstr "Den här webbplatsen och utvalda andra webbplatser"
+
+#: acf-export/php/frame-ancestors.php:15
+msgid "Other sites allowed to display this site"
+msgstr "Andra webbplatser som får visa webbplatsen"
+
+#: acf-export/php/frame-ancestors.php:17
+msgid "Add a site"
+msgstr "Lägg till webbplats"
+
+#: acf-export/php/frame-ancestors.php:18
+msgid "Add one website address per row, including https://. Only that exact address and port are allowed."
+msgstr "Ange en webbadress per rad, inklusive https://. Endast den exakta adressen och porten tillåts."
+
+#: acf-export/php/frame-ancestors.php:21
+msgid "Website address"
+msgstr "Webbadress"
+
+#: acf-export/php/frame-ancestors.php:23
+msgid "For example, https://partner.example. Do not add a page path, query or login details."
+msgstr "Till exempel https://partner.example. Lägg inte till sökväg, frågeparametrar eller inloggningsuppgifter."
+
+#: acf-export/php/coop.php:5
+msgid "Separate browser windows"
+msgstr "Separera webbläsarfönster"
+
+#: acf-export/php/coop.php:8
+msgid "Protection for other browser windows"
+msgstr "Skydd för andra webbläsarfönster"
+
+#: acf-export/php/coop.php:11
+msgid "Choose whether pages opened by this site can communicate with it. Stronger protection can stop sign-in or payment popups from working. Test those flows after changing this setting."
+msgstr "Välj om sidor som öppnas av webbplatsen får kommunicera med den. Starkare skydd kan göra att inloggnings- eller betalningsfönster slutar fungera. Testa dessa flöden efter en ändring."
+
+#: acf-export/php/coop.php:13 acf-export/php/strict-csp.php:8
+#: acf-export/php/trusted-types.php:8
+msgid "Off (default)"
+msgstr "Av (standard)"
+
+#: acf-export/php/coop.php:14
+msgid "Only this site"
+msgstr "Endast den här webbplatsen"
+
+#: acf-export/php/coop.php:15
+msgid "Only this site; allow popups"
+msgstr "Endast den här webbplatsen; tillåt popupfönster"
+
+#: acf-export/php/coop.php:16
+msgid "Allow communication with other sites"
+msgstr "Tillåt kommunikation med andra webbplatser"
+
+#: acf-export/php/strict-csp.php:4
+msgid "Additional script protection (strict CSP)"
+msgstr "Extra skydd för skript (strikt CSP)"
+
+#: acf-export/php/strict-csp.php:6 acf-export/php/trusted-types.php:6
+msgid "How should this protection work?"
+msgstr "Hur ska skyddet fungera?"
+
+#: acf-export/php/strict-csp.php:7
+msgid "This optional protection applies tighter rules to scripts. It is off by default, so the existing protection continues unchanged. Start with reports only and test the site before blocking anything."
+msgstr "Det här valfria skyddet ställer striktare krav på skript. Det är avstängt som standard, så det befintliga skyddet fortsätter oförändrat. Börja med enbart rapportering och testa webbplatsen innan något blockeras."
+
+#: acf-export/php/strict-csp.php:8 acf-export/php/trusted-types.php:8
+msgid "Reports only (do not block)"
+msgstr "Enbart rapportering (blockera inte)"
+
+#: acf-export/php/strict-csp.php:8 acf-export/php/trusted-types.php:8
+msgid "Block unsafe activity"
+msgstr "Blockera osäker aktivitet"
+
+#: acf-export/php/strict-csp.php:9
+msgid "Use stronger script verification"
+msgstr "Använd starkare kontroll av skript"
+
+#: acf-export/php/strict-csp.php:9
+msgid "Advanced: give approved scripts a unique pass for each page load. This requires page-cache changes and can break scripts. Ask a site administrator to configure and test caching before turning it on."
+msgstr "Avancerat: ge godkända skript ett unikt tillstånd vid varje sidladdning. Det kräver ändringar i sidcachen och kan göra att skript slutar fungera. Be en webbplatsadministratör konfigurera och testa cachen innan du aktiverar detta."
+
+#: acf-export/php/strict-csp.php:10 acf-export/php/trusted-types.php:9
+msgid "Save reports in WordPress"
+msgstr "Spara rapporter i WordPress"
+
+#: acf-export/php/strict-csp.php:10 acf-export/php/trusted-types.php:9
+msgid "When on, reports are saved under Settings → Security reports. This requires HTTPS. Reports only mode still shows problems in the browser developer tools when saving is off."
+msgstr "När detta är aktiverat sparas rapporter under Inställningar → Säkerhetsrapporter. Det kräver HTTPS. Läget för enbart rapportering visar fortfarande problem i webbläsarens utvecklarverktyg när sparandet är avstängt."
+
+#: acf-export/php/strict-csp.php:11
+msgid "Approved script fingerprints"
+msgstr "Godkända fingeravtryck för skript"
+
+#: acf-export/php/strict-csp.php:12
+msgid "Advanced: add a fingerprint (SHA-256 hash) for each reviewed inline script that must be allowed. If the script changes, its fingerprint must also change. Ask a developer for help."
+msgstr "Avancerat: lägg till ett fingeravtryck (SHA-256-hash) för varje granskat inbäddat skript som ska tillåtas. Om skriptet ändras måste även fingeravtrycket ändras. Be en utvecklare om hjälp."
+
+#: acf-export/php/strict-csp.php:12
+msgid "Add a fingerprint"
+msgstr "Lägg till fingeravtryck"
+
+#: acf-export/php/strict-csp.php:13
+msgid "Script fingerprint (SHA-256)"
+msgstr "Skriptets fingeravtryck (SHA-256)"
+
+#: acf-export/php/trusted-types.php:4
+msgid "Protect against unsafe scripts (Trusted Types)"
+msgstr "Skydda mot osäkra skript (Trusted Types)"
+
+#: acf-export/php/trusted-types.php:7
+msgid "This optional protection can prevent unsafe changes to pages. Start with reports only, then test editing and connected services before blocking anything."
+msgstr "Det här valfria skyddet kan förhindra osäkra ändringar på sidor. Börja med enbart rapportering och testa sedan redigering och anslutna tjänster innan något blockeras."
+
+#: acf-export/php/trusted-types.php:10
+msgid "Approved policy names"
+msgstr "Godkända policynamn"
+
+#: acf-export/php/trusted-types.php:11
+msgid "Advanced: list the names your site’s scripts use. Leave empty to allow any name. Adding a name does not create a policy."
+msgstr "Avancerat: ange namnen som webbplatsens skript använder. Lämna tomt för att tillåta alla namn. Att lägga till ett namn skapar inte en policy."
+
+#: acf-export/php/trusted-types.php:11
+msgid "Add policy name"
+msgstr "Lägg till policynamn"
+
+#: acf-export/php/trusted-types.php:12
+msgid "Policy name"
+msgstr "Policynamn"
+
+#: acf-export/php/referrer-policy.php:5
+msgid "Information shared when visitors follow links"
+msgstr "Information som delas när besökare följer länkar"
+
+#: acf-export/php/referrer-policy.php:7
+msgid "Information shared with the next site"
+msgstr "Information som delas med nästa webbplats"
+
+#: acf-export/php/referrer-policy.php:9
+msgid "Choose how much of the current page address is shared when a visitor follows a link. The default shares only this site’s address. Other server settings may change the result."
+msgstr "Välj hur mycket av sidans adress som delas när en besökare följer en länk. Som standard delas bara webbplatsens adress. Andra serverinställningar kan påverka resultatet."
+
+#: acf-export/php/referrer-policy.php:11
+msgid "Default: share this site’s address"
+msgstr "Standard: dela webbplatsens adress"
+
+#: acf-export/php/referrer-policy.php:12
+msgid "Do not share an address"
+msgstr "Dela ingen adress"
+
+#: acf-export/php/referrer-policy.php:14
+msgid "Share only this site’s address"
+msgstr "Dela endast webbplatsens adress"
+
+#: acf-export/php/referrer-policy.php:15
+msgid "Share this site’s address, except with less secure sites"
+msgstr "Dela webbplatsens adress, utom med mindre säkra webbplatser"
+
+#: acf-export/php/referrer-policy.php:16
+msgid "Full page address within this site; site address with other secure sites"
+msgstr "Fullständig sidadress inom webbplatsen; webbplatsens adress med andra säkra webbplatser"
+
+#: acf-export/php/referrer-policy.php:17
+msgid "Full page address within this site; site address with other sites"
+msgstr "Fullständig sidadress inom webbplatsen; webbplatsens adress med andra webbplatser"
+
+#: acf-export/php/referrer-policy.php:18
+msgid "Full page address, except with less secure sites"
+msgstr "Fullständig sidadress, utom med mindre säkra webbplatser"
+
+#: acf-export/php/referrer-policy.php:19
+msgid "Always share the full page address (less private)"
+msgstr "Dela alltid den fullständiga sidadressen (mindre privat)"
+
+#: acf-export/php/api-rate-limits.php:5
+msgid "Limit automated requests"
+msgstr "Begränsa automatiska anrop"
+
+#: acf-export/php/api-rate-limits.php:9
+msgid "Limit how often a visitor or service can request information or send changes through the site’s API. Limits apply separately to each API address and visitor. Editors are exempt. These limits require a persistent object cache; ask a site administrator to check it. Leave a field empty to keep its current default. OPTIONS requests count against both limits."
+msgstr "Begränsa hur ofta en besökare eller tjänst kan hämta information eller skicka ändringar via webbplatsens API. Gränserna gäller separat för varje API-adress och besökare. Redaktörer är undantagna. Gränserna kräver en beständig objektcache; be en webbplatsadministratör kontrollera detta. Lämna ett fält tomt för att behålla dess nuvarande standardvärde. OPTIONS-anrop räknas mot båda gränserna."
+
+#: acf-export/php/api-rate-limits.php:12
+msgid "Reading information: maximum requests"
+msgstr "Hämta information: högsta antal anrop"
+
+#: acf-export/php/api-rate-limits.php:14
+msgid "Default: 600 requests to each API address."
+msgstr "Standard: 600 anrop till varje API-adress."
+
+#: acf-export/php/api-rate-limits.php:17
+msgid "Reading information: time period (seconds)"
+msgstr "Hämta information: tidsperiod (sekunder)"
+
+#: acf-export/php/api-rate-limits.php:19 acf-export/php/api-rate-limits.php:29
+msgid "Default: 300 seconds (5 minutes)."
+msgstr "Standard: 300 sekunder (5 minuter)."
+
+#: acf-export/php/api-rate-limits.php:22
+msgid "Sending changes: maximum requests"
+msgstr "Skicka ändringar: högsta antal anrop"
+
+#: acf-export/php/api-rate-limits.php:24
+msgid "Default: 50 requests to each API address."
+msgstr "Standard: 50 anrop till varje API-adress."
+
+#: acf-export/php/api-rate-limits.php:27
+msgid "Sending changes: time period (seconds)"
+msgstr "Skicka ändringar: tidsperiod (sekunder)"
+
+#: acf-export/php/settings.php:6
+msgid "Content Security Policy"
+msgstr "Innehållssäkerhetspolicy (CSP)"
+
+#: acf-export/php/settings.php:10
+msgid "Allowed Domains"
+msgstr "Tillåtna domäner"
+
+#: acf-export/php/settings.php:14
+msgid "Most domains will be parsed automatically, but some might be missing due to unexpected formatting of code. You may add additional domains here."
+msgstr "De flesta domäner hittas automatiskt. Här kan du lägga till domäner som saknas."
+
+#: acf-export/php/settings.php:28
+msgid "Add domain"
+msgstr "Lägg till domän"
+
+#: acf-export/php/settings.php:33
+msgid "Category"
+msgstr "Kategori"
+
+#: acf-export/php/settings.php:37
+msgid "Detailed description can be found below."
+msgstr "Se beskrivningen nedan."
+
+#: acf-export/php/settings.php:46
+msgid "script-src"
 msgstr ""
 
-#. Author URI of the plugin
-#: wpmu-security.php
-msgid "https://github.com/helsingborg-stad"
+#: acf-export/php/settings.php:47
+msgid "style-src"
 msgstr ""
 
-#: source/php/LoginErrors.php:29
+#: acf-export/php/settings.php:48
+msgid "img-src"
+msgstr ""
+
+#: acf-export/php/settings.php:49
+msgid "media-src"
+msgstr ""
+
+#: acf-export/php/settings.php:50
+msgid "frame-src"
+msgstr ""
+
+#: acf-export/php/settings.php:51
+msgid "object-src"
+msgstr ""
+
+#: acf-export/php/settings.php:52
+msgid "form-action"
+msgstr ""
+
+#: acf-export/php/settings.php:53
+msgid "font-src"
+msgstr ""
+
+#: acf-export/php/settings.php:54
+msgid "connect-src"
+msgstr ""
+
+#: acf-export/php/settings.php:71 acf-export/php/settings.php:179
+msgid "Domain"
+msgstr "Domän"
+
+#: acf-export/php/settings.php:75
+msgid "You may use * in your domains to define wildcards (requires ssl on service)."
+msgstr "Använd * för att ange flera underdomäner (kräver HTTPS)."
+
+#: acf-export/php/settings.php:94
+msgid "Description of categories"
+msgstr "Beskrivning av kategorier"
+
+#: acf-export/php/settings.php:106
+msgid ""
+"<table class=\"widefat striped\">\r\n"
+"    <thead>\r\n"
+"        <tr>\r\n"
+"            <th>Directive</th>\r\n"
+"            <th>Description</th>\r\n"
+"        </tr>\r\n"
+"    </thead>\r\n"
+"    <tbody>\r\n"
+"        <tr>\r\n"
+"            <td><code>script-src</code></td>\r\n"
+"            <td>Allow JavaScript to load from these domains.</td>\r\n"
+"        </tr>\r\n"
+"        <tr>\r\n"
+"            <td><code>style-src</code></td>\r\n"
+"            <td>Allow CSS stylesheets to load from these domains.</td>\r\n"
+"        </tr>\r\n"
+"        <tr>\r\n"
+"            <td><code>img-src</code></td>\r\n"
+"            <td>Allow images to load from these domains.</td>\r\n"
+"        </tr>\r\n"
+"        <tr>\r\n"
+"            <td><code>media-src</code></td>\r\n"
+"            <td>Allow audio and video to load from these domains.</td>\r\n"
+"        </tr>\r\n"
+"        <tr>\r\n"
+"            <td><code>frame-src</code></td>\r\n"
+"            <td>Allow content in iframes to load from these domains.</td>\r\n"
+"        </tr>\r\n"
+"        <tr>\r\n"
+"            <td><code>object-src</code></td>\r\n"
+"            <td>Allow embedded objects (e.g. Flash, PDFs) to load from these domains.</td>\r\n"
+"        </tr>\r\n"
+"        <tr>\r\n"
+"            <td><code>form-action</code></td>\r\n"
+"            <td>Allow forms to submit to these domains.</td>\r\n"
+"        </tr>\r\n"
+"        <tr>\r\n"
+"            <td><code>font-src</code></td>\r\n"
+"            <td>Allow fonts to load from these domains.</td>\r\n"
+"        </tr>\r\n"
+"        <tr>\r\n"
+"            <td><code>connect-src</code></td>\r\n"
+"            <td>Allow connections (e.g. XHR, WebSocket, APIs) to these domains.</td>\r\n"
+"        </tr>\r\n"
+"    </tbody>\r\n"
+"</table>"
+msgstr ""
+
+#: acf-export/php/settings.php:157
+msgid "Bypass user-accept before loading frame"
+msgstr "Läs in ram utan att först be om besökarens godkännande"
+
+#: acf-export/php/settings.php:174
+msgid "Add Row"
+msgstr "Lägg till rad"
+
+#: source/php/Admin/Settings.php:97
+msgid "Enter a valid HTTP(S) origin without a path, query, fragment or credentials."
+msgstr "Ange en giltig HTTP(S)-adress utan sökväg, frågeparametrar, fragment eller inloggningsuppgifter."
+
+#: source/php/Admin/Settings.php:142
+msgid "Enter a valid Trusted Types policy name."
+msgstr "Ange ett giltigt policynamn för Trusted Types."
+
+#: source/php/Admin/Settings.php:158
+msgid "Enter a SHA-256 CSP hash (sha256- followed by base64)."
+msgstr "Ange ett SHA-256-fingeravtryck (sha256- följt av base64)."
+
+#: source/php/Admin/Settings.php:173
+msgid "Security Settings"
+msgstr "Säkerhetsinställningar"
+
+#: source/php/Admin/Settings.php:174
+msgid "Security"
+msgstr "Säkerhet"
+
+#: source/php/Policy/CspReports.php:145 source/php/Policy/CspReports.php:153
+msgid "Security reports"
+msgstr "Säkerhetsrapporter"
+
+#: source/php/Policy/CspReports.php:150 source/php/Policy/CspReports.php:169
+msgid "Access denied."
+msgstr "Åtkomst nekad."
+
+#: source/php/Policy/CspReports.php:153
+msgid "Recent reports about blocked or potentially unsafe activity. Only the website address and type of problem are saved, not page paths, search terms or script contents. Up to 100 reports are kept for seven days."
+msgstr "Senaste rapporterna om blockerad eller potentiellt osäker aktivitet. Endast webbplatsens adress och typen av problem sparas, inte sidsökvägar, sökord eller skriptinnehåll. Högst 100 rapporter sparas i sju dagar."
+
+#: source/php/Policy/CspReports.php:154
+msgid "Received (UTC)"
+msgstr "Mottagen (UTC)"
+
+#: source/php/Policy/CspReports.php:154
+msgid "Rule"
+msgstr "Regel"
+
+#: source/php/Policy/CspReports.php:154
+msgid "Website or activity"
+msgstr "Webbplats eller aktivitet"
+
+#: source/php/Policy/CspReports.php:160
+msgid "No reports have been saved yet."
+msgstr "Inga rapporter har sparats ännu."
+
+#: source/php/Policy/CspReports.php:163
+msgid "Delete all reports"
+msgstr "Ta bort alla rapporter"
+
+#: source/php/Authentication/LoginErrors.php:29
 msgid "Invalid login credentials. Please try again."
 msgstr "Ogiltiga inloggningsuppgifter. Försök igen."
 
-#: source/php/PasswordReset.php:34
-msgid ""
-"If the information provided is correct, you will receive a reset email "
-"shortly."
+#: source/php/Authentication/PasswordReset.php:34
+msgid "If the information provided is correct, you will receive a reset email shortly."
 msgstr "Om informationen som angavs är korrekt kommer du att få ett e-postmeddelande med en länk för att återställa ditt lösenord inom kort."
+
+#: source/php/RateLimit/RateLimit.php:57
+msgid "Too many requests. Please try again later."
+msgstr "För många anrop. Försök igen senare."
+
+#~ msgid "Adds basic security features to WordPress."
+#~ msgstr "Lägger till grundläggande säkerhetsfunktioner till WordPress."
 
 #~ msgid "No matches where found on the query"
 #~ msgstr "test"

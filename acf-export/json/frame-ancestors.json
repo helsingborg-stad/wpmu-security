@@ -1,0 +1,62 @@
+[
+    {
+        "key": "group_security_frame_ancestors",
+        "title": "Allow other sites to display this site",
+        "fields": [
+            {
+                "key": "field_security_frame_mode",
+                "label": "Which sites may display this site in a frame?",
+                "name": "security_frame_ancestors_mode",
+                "type": "select",
+                "instructions": "Choose which websites may display this site inside a frame. Other server security settings can also block this, so test the result after making changes.",
+                "choices": {
+                    "": "Keep current setting (default)",
+                    "none": "No sites",
+                    "self": "Only this site",
+                    "custom": "This site and selected other sites"
+                },
+                "default_value": "",
+                "return_format": "value"
+            },
+            {
+                "key": "field_security_frame_entries",
+                "label": "Other sites allowed to display this site",
+                "name": "security_frame_ancestors_entries",
+                "type": "repeater",
+                "layout": "table",
+                "button_label": "Add a site",
+                "instructions": "Add one website address per row, including https://. Only that exact address and port are allowed.",
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_security_frame_mode",
+                            "operator": "==",
+                            "value": "custom"
+                        }
+                    ]
+                ],
+                "sub_fields": [
+                    {
+                        "key": "field_security_frame_origin_url",
+                        "label": "Website address",
+                        "name": "origin",
+                        "type": "url",
+                        "required": 1,
+                        "instructions": "For example, https://partner.example. Do not add a page path, query or login details."
+                    }
+                ]
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]

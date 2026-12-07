@@ -1,0 +1,39 @@
+[
+    {
+        "key": "group_security_referrer",
+        "title": "Information shared when visitors follow links",
+        "fields": [
+            {
+                "key": "field_security_referrer_policy",
+                "label": "Information shared with the next site",
+                "name": "security_referrer_policy",
+                "type": "select",
+                "instructions": "Choose how much of the current page address is shared when a visitor follows a link. The default shares only this site\u2019s address. Other server settings may change the result.",
+                "choices": {
+                    "": "Default: share this site\u2019s address",
+                    "no-referrer": "Do not share an address",
+                    "same-origin": "Only with this site",
+                    "origin": "Share only this site\u2019s address",
+                    "strict-origin": "Share this site\u2019s address, except with less secure sites",
+                    "strict-origin-when-cross-origin": "Full page address within this site; site address with other secure sites",
+                    "origin-when-cross-origin": "Full page address within this site; site address with other sites",
+                    "no-referrer-when-downgrade": "Full page address, except with less secure sites",
+                    "unsafe-url": "Always share the full page address (less private)"
+                },
+                "default_value": "",
+                "return_format": "value"
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "options_page",
+                    "operator": "==",
+                    "value": "wpmu-security-settings"
+                }
+            ]
+        ],
+        "position": "normal",
+        "active": true
+    }
+]
